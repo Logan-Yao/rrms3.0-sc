@@ -1,0 +1,560 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <row>
+    <id>DC_cas_law_search</id>
+    <name>从group_cas 和 group_law 查询群化合物信息</name>
+    <sqltype>SELECT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+      /*
+      call `dc`.`DC_cas_law_search`(:cas, :dcid, :DC_d4_d2);
+      set :DC_d4_d2= 'DC_0368_03'
+      set :cas= '68891-87-2'
+      set :dcid= '03683'
+      */
+
+      SELECT tar.*, :cas AS `realcas`
+      FROM dc.`@DC_d4_d2@` tar
+      JOIN (
+        SELECT l.chem
+        FROM dc.group_law l
+        JOIN dc.group_cas c
+        ON c.HCID = l.HCID
+        AND l.dcid = :dcid
+        AND c.cas = :cas
+        AND l.deleteon IS NULL
+        AND c.deleteon IS NULL
+      ) g
+      ON tar.name = g.chem
+      ]]>
+    </sqlstatement>
+    <comment></comment>
+  </row>
+
+  <row>
+    <id>DC_cas_law_search.id</id>
+    <name>東洋紡：通过物质Id从group_cas 和 group_law 查询群化合物信息</name>
+    <sqltype>SELECT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+      #call `sid_law_search`(:id, :dcid, :DC_d4_d2);
+      SELECT tar.*, ifnull(g.cas,'') AS `realcas`
+      FROM dc.`@DC_d4_d2@` tar
+      JOIN (
+        SELECT l.chem , ifnull(s.cas2,s.cas) as cas
+        FROM dc.group_law l
+        left join RRMSsub s 
+        ON s.id = :id
+        JOIN dc.group_cas c
+        ON c.HCID = l.HCID AND l.dcid = :dcid AND c.deleteon IS NULL
+        WHERE c.cas = ifnull(s.cas2,s.cas) 
+        AND l.deleteon IS NULL
+      ) g
+      ON tar.name = g.chem
+      ]]>
+    </sqlstatement>
+    <comment></comment>
+  </row>
+
+  <row>
+    <id>authed-routes</id>
+    <name>get-routes</name>
+    <sqltype>SELECT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        SELECT r.id, r.name, r.path, r.description, r.service_id as routes, b.user_id is not null as granted 
+        FROM app.users u
+        inner join rrms.users ru on ru.id = u.user_id
+        inner join app.organizations_services os on os.organization_id = u.organization_id
+        inner join rrms.routes r on r.service_id = os.service_id
+        left join (
+        select ur.user_id from app.users_roles ur
+        inner join app.roles_routes rr on rr.role_id = ur.role_id
+        ) b on b.user_id = u.user_id
+        where u.user_id = :user_id
+      ]]>
+    </sqlstatement>
+    <comment></comment>
+  </row>
+
+  <row>
+    <id>init-me</id>
+    <name>get个人信息</name>
+    <sqltype>SELECT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+              select u2.id,
+              u2.email,
+              u.organization_id,
+              u2.state,
+              json_object(ARRAY[ 'firstName',u.first_name, 'lastName',u.last_name, 'displayName',u.display_name, 'photoUrl',u.photo_url ]) as profile,
+              u.preference,
+              rl.roles,
+              u2.created_at,
+              u2.created_by,
+              u2.updated_at,
+              u2.updated_by
+        from app.users u
+        inner join app.organizations org on org.id = u.organization_id
+        inner join rrms.users u2 on u2.id = u.user_id
+        left join
+        ( select ur.user_id,
+                  json_agg( json_object(ARRAY['id', cast(r.id as text),'name',r.name,'color',r.color]) ) as roles
+          from app.roles r
+          inner join app.users_roles ur on ur.role_id = r.id
+          group by ur.user_id) rl on rl.user_id = u.user_id
+        where u.user_id=:user_id
+      ]]>
+    </sqlstatement>
+    <comment></comment>
+  </row>
+
+  <row>
+    <id>init-put-me</id>
+    <name>put个人信息</name>
+    <sqltype>UPDATE</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        UPDATE app.users
+        SET 
+          preference = json(:preference)
+        WHERE user_id = :user_id
+      ]]>
+    </sqlstatement>
+    <comment></comment>
+  </row>
+
+  <row>
+    <id>users-list</id>
+    <name>用户一览</name>
+    <sqltype>SELECT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        select  
+          u.* ,
+          json_arrayagg(r.name) as roles
+        from app.users u
+        inner join app.organizations org 
+          on org.id = u.organization_id
+        left join app.users_roles ur
+          on ur.user_id = u.id
+        left join app.roles r
+          on r.id = ur.role_id
+        group by u.id
+        /* limit :limit  offset :offset */
+      ]]>
+    </sqlstatement>
+    <comment></comment>
+  </row>
+
+  <row>
+    <id>update-users-list</id>
+    <name>更新用户显示名</name>
+    <sqltype>UPDATE</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        update app.users
+        set display_name=:display_name
+        WHERE user_id = uuid(:id)
+      ]]>
+    </sqlstatement>
+    <comment></comment>
+  </row>
+
+  <row>
+    <id>users-list-id</id>
+    <name>get指定用户信息</name>
+    <sqltype>SELECT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        select 
+          u2.id , u2.email , 
+          u.display_name ,
+          u.organization_id ,
+          u2.archived ,
+          json_object(ARRAY['firstName',u.first_name,'lastName',u.last_name]) as profile,
+          json_arrayagg(r.name) as roles ,
+          u2.created_at , u2.created_by , u2.updated_at , u2.updated_by
+        from app.users u
+        inner join app.organizations org 
+          on org.id = u.organization_id
+        inner join rrms.users u2 on u2.id = u.user_id
+        left join app.users_roles ur
+          on ur.user_id = u.id
+        left join app.roles r
+          on r.id = ur.role_id
+        where u2.id=uuid(:id)
+        group by u2.id , u.organization_id , u.display_name , u.first_name , u.last_name
+      ]]>
+    </sqlstatement>
+    <comment></comment>
+  </row>
+
+  <row>
+    <id>delete-users-id</id>
+    <name>del-指定用户(disabled)</name>
+    <sqltype>UPDATE</sqltype>
+    <sqlstatement>
+      <![CDATA[
+      update rrms.users set disabled=true where id=uuid(:id)
+      ]]>
+    </sqlstatement>
+    <comment></comment>
+  </row>
+
+  <row>
+    <id>iam-permission</id>
+    <name>permission</name>
+    <sqltype>SELECT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        SELECT * FROM rrms.permissions
+        ORDER BY id ASC 
+      ]]>
+    </sqlstatement>
+    <comment></comment>
+  </row>
+
+  <row>
+    <id>iam-role</id>
+    <name>sel-role</name>
+    <sqltype>SELECT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        SELECT r.* ,
+          json_arrayagg(p.id) as permissions
+        FROM app.roles r
+        inner join app.roles_permissions rp on rp.role_id = r.id
+        inner join rrms.permissions p on rp.permission_id = p.id 
+        inner join app.users u on u.organization_id = r.organization_id
+        where u.user_id = :user_id
+        group by r.id
+      ]]>
+  </sqlstatement>
+  <comment></comment>
+  </row>
+
+  <row>
+    <id>insert-iam-role</id>
+    <name>ins-role</name>
+    <sqltype>INSERT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        insert into app.roles (id,color,description,name,created_at,created_by)
+        values (gen_random_uuid(),:color,:description,:name,now(),:user_id)
+      ]]>
+  </sqlstatement>
+  <comment></comment>
+  </row>
+
+  <row>
+    <id>delete-iam-role</id>
+    <name>del-role</name>
+    <sqltype>DELETE</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        delete from app.roles where id = uuid(:id)
+      ]]>
+  </sqlstatement>
+  <comment></comment>
+  </row>
+
+  <row>
+    <id>update-iam-role</id>
+    <name>put-role</name>
+    <sqltype>UPDATE</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        UPDATE app.roles a
+        SET 
+          color = :color,
+          description = :description,
+          name = :name,
+          updated_at = NOW(),
+          updated_by = :user_id
+        WHERE a.id = uuid(:id)
+      ]]>
+  </sqlstatement>
+  <comment></comment>
+  </row>
+
+  <row>
+    <id>iam-ac-routes</id>
+    <name>routes</name>
+    <sqltype>SELECT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        SELECT a.* , array_agg(d.name) as roles FROM rrms.routes a
+        /*inner join rrms.services b on a.service_id = b.id*/
+        inner join app.organizations_services c on c.service_id = a.service_id
+        inner join app.roles d on d.organization_id = c.organization_id
+        inner join app.users u on u.organization_id = c.organization_id
+        where u.user_id=:user_id
+        group by a.id
+        ORDER BY a.id ASC 
+      ]]>
+  </sqlstatement>
+  <comment></comment>
+  </row>
+
+  <row>
+    <id>update-iam-ac-routes</id>
+    <name>upd-routes</name>
+    <sqltype>UPDATE</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        update rrms.routes
+        set name=:name , description=:description
+        where id = :id
+      ]]>
+  </sqlstatement>
+  <comment></comment>
+  </row>
+
+  <row>
+    <id>get-services</id>
+    <name>sel-services</name>
+    <sqltype>SELECT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+      SELECT 
+          s.id, 
+          s.name, 
+          s.description, 
+          routes_data.routes, 
+          CASE 
+              WHEN os.service_id IS NOT NULL THEN true 
+              ELSE false 
+          END AS enabled
+      FROM rrms.services s
+      LEFT JOIN (
+          SELECT 
+              service_id, 
+              COUNT(*) AS count 
+          FROM app.organizations_services
+          WHERE organization_id = :organization_id::uuid
+          GROUP BY service_id
+      ) AS os ON os.service_id = s.id
+      INNER JOIN (
+          SELECT 
+              service_id, 
+              json_agg(
+                  json_build_object(
+                      'id', id,
+                      'name', name,
+                      'description', description,
+                      'path', path,
+                      'serviceId', service_id,
+                      'granted', true
+                  )
+              ) AS routes
+          FROM rrms.routes
+          WHERE service_id IS NOT NULL
+          GROUP BY service_id
+      ) AS routes_data ON s.id = routes_data.service_id
+      ORDER BY s.id ASC
+      ]]>
+  </sqlstatement>
+  <comment></comment>
+  </row>
+
+  <row>
+    <id>get-languages</id>
+    <name>sel-languages</name>
+    <sqltype>SELECT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+      SELECT code FROM rrms.languages
+      where enabled = true
+      ORDER BY id ASC 
+      ]]>
+  </sqlstatement>
+  <comment></comment>
+  </row>
+
+  <row>
+    <id>get-substances-list</id>
+    <name>sel-substances-list</name>
+    <sqltype>SELECT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+      select s.id , s.name , a.cass , 
+        s.status , s.type , s.custom , s.organization_id ,
+        s.created_at , s.updated_at ,
+        cre.createdBy , upd.updatedBy
+      from app.substances s
+        inner join (
+          select substance_id , json_agg(cas) as cass
+          from app.substances_cass
+          group by substance_id
+        ) a on a.substance_id = s.id
+        left join (
+          select user_id , json_object(ARRAY['id',cast(user_id as text),'displayName',display_name,'photoUrl',photo_url]) as createdBy
+          from app.users
+        ) cre on cre.user_id = s.created_by
+        left join (
+          select user_id , json_object(ARRAY['id',cast(user_id as text),'displayName',display_name,'photoUrl',photo_url]) as updatedBy
+          from app.users
+        ) upd on upd.user_id = s.updated_by
+      ]]>
+  </sqlstatement>
+  <comment></comment>
+  </row>
+
+  <row>
+    <id>get-substances-id</id>
+    <name>sel-substances-id</name>
+    <sqltype>SELECT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+      SELECT * FROM app.substances where id=uuid(:id)
+      ]]>
+  </sqlstatement>
+  <comment></comment>
+  </row>
+
+  <row>
+    <id>del-substances-id</id>
+    <name>delete-substances-id</name>
+    <sqltype>DELETE</sqltype>
+    <sqlstatement>
+      <![CDATA[
+      delete FROM app.substances where id=uuid(:id)
+      ]]>
+  </sqlstatement>
+  <comment></comment>
+  </row>
+
+  <row>
+    <id>del-materials-id</id>
+    <name>delete-materials-id</name>
+    <sqltype>DELETE</sqltype>
+    <sqlstatement>
+      <![CDATA[
+      delete FROM app.materials where id=uuid(:id)
+      ]]>
+  </sqlstatement>
+  <comment></comment>
+  </row>
+
+  <row>
+    <id>del-products-id</id>
+    <name>delete-products-id</name>
+    <sqltype>DELETE</sqltype>
+    <sqlstatement>
+      <![CDATA[
+      delete FROM app.products where id=uuid(:id)
+      ]]>
+  </sqlstatement>
+  <comment></comment>
+  </row>
+
+  <row>
+    <id>del-customize-translations</id>
+    <name>delete-customize-translations</name>
+    <sqltype>DELETE</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        delete from app.organizations_translations 
+        where lng=:lng and ns=:ns and organization_id=:organization_id::uuid
+        ]]>
+    </sqlstatement>
+    <comment></comment>
+  </row>
+
+  <row>
+    <id>sel-entity</id>
+    <name>select-entity</name>
+    <sqltype>SELECT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        SELECT * FROM app.entities
+      ]]>
+    </sqlstatement>
+    <comment></comment>
+  </row>
+
+  <row>
+    <id>sel-action</id>
+    <name>select-action</name>
+    <sqltype>SELECT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        SELECT * FROM app.entities_actions
+      ]]>
+    </sqlstatement>
+    <comment></comment>
+  </row>
+
+  <row>
+    <id>sel-entities-types</id>
+    <name>select-entities-types</name>
+    <sqltype>SELECT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        select * from app.entities_types 
+        where entity_id=:entity
+        ]]>
+    </sqlstatement>
+    <comment></comment>
+  </row>
+
+  <row>
+    <id>ins-entities-types</id>
+    <name>insert-entities-types</name>
+    <sqltype>INSERT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        insert into app.entities_types 
+          (id , entity_id , organization_id , "type" , description , color , created_at , created_by)
+          select gen_random_uuid() , id , :organization_id , :type , :description , :color  , now() , :user_id
+          from app.entities 
+          where entity=:entity
+        ]]>
+    </sqlstatement>
+    <comment></comment>
+  </row>
+
+  <row>
+    <id>del-entities-types</id>
+    <name>delete-entities-types</name>
+    <sqltype>DELETE</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        delete from app.entities_types 
+        where id=uuid(:id)
+        ]]>
+    </sqlstatement>
+    <comment></comment>
+  </row>
+
+  <row>
+    <id>ins-entities-statuses</id>
+    <name>insert-entities-statuses</name>
+    <sqltype>INSERT</sqltype>
+    <sqlstatement>
+      <![CDATA[
+      insert into app.entities_statuses 
+        (id , entity_id , organization_id , "status" , description , color , created_at , created_by)
+        select gen_random_uuid() , id , :organization_id , :status , :description , :color  , now() , :user_id
+        from app.entities 
+        where entity=:entity
+        ]]>
+    </sqlstatement>
+    <comment></comment>
+  </row>
+
+  <row>
+    <id>del-entities-statuses</id>
+    <name>delete-entities-statuses</name>
+    <sqltype>DELETE</sqltype>
+    <sqlstatement>
+      <![CDATA[
+        delete from app.entities_statuses 
+        where id=uuid(:id)
+        ]]>
+    </sqlstatement>
+    <comment></comment>
+  </row>
+
+</root>
