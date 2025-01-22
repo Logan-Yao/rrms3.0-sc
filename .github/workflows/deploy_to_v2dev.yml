@@ -1,9 +1,9 @@
 name: deploy_to_v2dev
 
 on:
-  # Triggers the workflow on push events for the "master" branch
+  # Triggers the workflow on push events for the "main" branch
   push:
-    branches: [ "master" ]
+    branches: [ "main" ]
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
