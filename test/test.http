@@ -1,7 +1,7 @@
 ###
 @host = https://v2dev.hcrrms.com
 @user_name = it-team@honeycomb-tr.com
-@user_pass = <pass word>
+@user_pass = it#S8Oflbutraya
 
 
 
@@ -13,15 +13,17 @@
 GET {{host}}/sc/login.jsp
 Authorization: Basic {{user_name}}:{{user_pass}}
 
-
+###
+GET {{host}}/app-api/login.jsp
+Authorization: Basic {{user_name}}:{{user_pass}}
 
 
 
 
 ### 当前Login用户信息 - 实装济
-GET {{host}}/app-api/whoami.jsp
+GET {{host}}/sc/whoami.jsp
 
-/
+
 
 
 ### 用户Logout - 实装济
