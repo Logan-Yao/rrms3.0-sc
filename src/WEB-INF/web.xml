@@ -7,8 +7,8 @@
   version="4.0"
   metadata-complete="true">
 
-  <display-name>sc</display-name>
-  <description>sc</description>
+  <display-name>chat</display-name>
+  <description>chat</description>
 
   <request-character-encoding>UTF-8</request-character-encoding>
 
@@ -59,7 +59,7 @@
   	
     <context-param>
         <param-name>rrms-file-put-root</param-name>
-        <param-value>/var/rrms/sc</param-value>
+        <param-value>/var/rrms/chat</param-value>
     </context-param>
 
     <context-param>
@@ -69,7 +69,7 @@
 
     <context-param>
       <param-name>rrms-exception-root</param-name>
-      <param-value>/var/rrms/sc-exception</param-value>
+      <param-value>/var/rrms/chat-exception</param-value>
     </context-param>
 
     <!-- https://docs.oracle.com/javaee/7/api/javax/servlet/descriptor/JspPropertyGroupDescriptor.html -->
