@@ -1,0 +1,1 @@
+<%@ include file="/sdsrest/api/email/send.jsp" %>

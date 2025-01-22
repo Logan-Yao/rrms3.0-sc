@@ -1,0 +1,182 @@
+<%@page import="java.math.BigInteger" %>
+<%@page import="java.sql.*"%>
+<%@page import="java.text.*"%>
+<%@page import="java.util.*"%>
+<%@page import="javax.naming.*"%>
+<%@page import="javax.sql.*" %>
+<%@page import="javax.servlet.jsp.jstl.sql.*" %>
+<%@page import="com.honeycomb_tr.NamedPreparedStatement" %>
+<%@page import="com.honeycomb_tr.ResultImpl2" %>
+
+<%!
+class stored_sql_result implements AutoCloseable
+{
+    //  A ResultSet object is automatically closed when the Statement object that generated it is closed, 
+    //    re-executed, or used to retrieve the next result from a sequence of multiple results.
+
+    protected java.sql.PreparedStatement ps  = null;
+    public    java.sql.ResultSet rs          = null;
+    public    Integer ROW_COUNT              = null;
+
+    public void close() throws SQLException {
+        if ( rs!=null && !rs.isClosed() ) rs.close();
+        if ( ps!=null && !ps.isClosed() ) ps.close();
+    }
+
+    protected void finalize() throws Throwable
+    {
+        this.close();
+    }
+}
+
+class JdbxLite
+{
+
+    java.sql.Connection conn = null;
+        
+    JdbxLite( java.sql.Connection conn )
+    {
+
+        if (null==conn ){
+            throw new RuntimeException("JdbxLite.conn is null");
+        }
+
+        this.conn = conn;
+    }
+
+	public stored_sql_result executeQuery(String sql, Map<String,Object> sqlParam)
+			throws SQLException
+	{
+        stored_sql_result o = new stored_sql_result();
+
+		Map pMap = new HashMap();
+		String std_sql = NamedPreparedStatement.replaceBindParams(sql, pMap);
+
+        o.ps = conn.prepareStatement(std_sql);
+        o.rs = NamedPreparedStatement.executeQuery(o.ps, pMap, sqlParam);	
+
+        return o;
+	}
+
+
+	public int executeUpdate( String sql, Map<String,Object> sqlParam)
+			throws SQLException
+	{
+
+		Map pMap = new HashMap();
+		String std_sql = NamedPreparedStatement.replaceBindParams(sql, pMap);
+		
+		try(  PreparedStatement ps = conn.prepareStatement(std_sql) ){
+			return NamedPreparedStatement.executeUpdate(ps, pMap, sqlParam);				
+		}
+	}
+
+
+
+	public stored_sql_result executeInsert(String sqlInsert, Map<String,Object> sqlParam)
+			throws SQLException
+	{
+
+        stored_sql_result o = new stored_sql_result();
+
+		o.ROW_COUNT = this.executeUpdate( sqlInsert, sqlParam );
+
+        //retrieving the name of the database
+        //String db_product_name = this.conn.getMetaData().getDatabaseProductName();
+        //System.out.println("Name of the underlying database: "+db_product_name);
+        //
+        //if ( db_product_name.toUpperCase().contains("MYSQL") ){
+        //    try( stored_sql_result ot = this.executeQuery("SELECT LAST_INSERT_ID()", null) ){
+        //        if ( ot.rs.next() ){
+        //            o.LAST_INSERT_ID = ot.rs.getLong(1);
+        //        }
+        //    }
+        //}
+	
+		return o;
+	}
+
+
+	public stored_sql_result execute(String sqlInsert, Map<String,Object> sqlParam)
+			throws SQLException
+	{
+        stored_sql_result o = new stored_sql_result();
+
+		Map pMap = new HashMap();
+		String std_sql = NamedPreparedStatement.replaceBindParams(sqlInsert, pMap);
+
+		o.ps = conn.prepareStatement(std_sql);
+	    NamedPreparedStatement.execute(o.ps, pMap, sqlParam);
+        o.rs = o.ps.getResultSet();
+        
+        return o;
+	}    
+
+
+    public stored_sql_result exec_sql(String sqlStatement, Map<String,Object> sqlParam, String sqlType)
+        throws SQLException
+    {
+
+        if (null==sqlStatement || sqlStatement.isEmpty() ){
+            throw new RuntimeException("sqlStatement is null or empty");
+        }
+
+        if (null==sqlType || sqlType.isEmpty() ){
+            throw new RuntimeException("sqlType is null or empty");
+        }
+
+        stored_sql_result o = new stored_sql_result();
+
+        switch(sqlType.toUpperCase()) {
+            case "SELECT":
+                o = this.executeQuery(sqlStatement, sqlParam);
+                break;
+            case "UPDATE":
+            case "DELETE":
+                o.ROW_COUNT = this.executeUpdate(sqlStatement, sqlParam);
+                break;
+            case "INSERT":
+                o = this.executeInsert(sqlStatement, sqlParam);
+                break;
+            default:
+                throw new RuntimeException("Unknown sqlType: " + sqlType);
+        }
+
+        return o;
+    }
+
+
+    // 执行 sds.stored_sql表中的 预定义语句
+    public stored_sql_result exec_stored_sql(String sqlid, Map<String,Object> sqlParam)
+        throws SQLException //,NamingException, , Exception
+    {
+
+        if (null==sqlid || sqlid.isEmpty() ){
+            throw new RuntimeException("sqlid is null or empty");
+        }
+
+        String sqlStatement = null;
+        String sqlType = null;
+
+        //读取 sds.stored_sql表中的 预定义语句
+        {
+            String sql = "SELECT sqlStatement, upper(sqlType) sqlType FROM sds.stored_sql WHERE id = :id";
+            Map<String, Object> param = new LinkedHashMap<>();
+            param.put( "id", sqlid);
+            try( stored_sql_result o = this.executeQuery(sql, param) ){
+                if ( !o.rs.next() ) {
+                    throw new RuntimeException("stored_sql not found: " + sqlid);
+                }
+                sqlStatement = o.rs.getString("sqlStatement"); 
+                sqlType      = o.rs.getString("sqlType"); 
+            }
+        }
+
+        //执行 sql语句
+        return this.exec_sql(sqlStatement, sqlParam,  sqlType);
+    }
+
+
+} //end of class JdbxLite
+
+%>

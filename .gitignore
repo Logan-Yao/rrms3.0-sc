@@ -1,0 +1,10 @@
+*.war
+*.bak
+*.log
+src/sdsrest/index.html
+src/sdsrest/config.json
+test/node_modules/
+test/package-lock.json
+test/sc-test/
+test/.env
+

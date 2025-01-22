@@ -1,0 +1,30 @@
+###
+@host = https://v2dev.hcrrms.com
+@user_name = it-team@honeycomb-tr.com
+@user_pass = <pass word>
+
+
+
+
+
+### 用户Login  - 实装济
+### 采用 HTTP Basic access authentication 规范
+### 请通过 Authorization: Basic <credentials> 向服务器传递用户名和密码 
+GET {{host}}/sc/login.jsp
+Authorization: Basic {{user_name}}:{{user_pass}}
+
+
+
+
+
+
+### 当前Login用户信息 - 实装济
+GET {{host}}/app-api/whoami.jsp
+
+/
+
+
+### 用户Logout - 实装济
+GET {{host}}/app-api/logout.jsp
+
+
