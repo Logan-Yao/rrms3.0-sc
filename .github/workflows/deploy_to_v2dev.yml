@@ -38,7 +38,7 @@ jobs:
           rm  -rf $GITHUB_WORKSPACE/test/sc-test/
           pushd $GITHUB_WORKSPACE/test/
           # npm install
-          ll .env
+          ls -l .env
           npm test  || echo "npm failed"
           cd ./sc-test
           jar -cf $GITHUB_WORKSPACE/war/sc-test.war *    &&    sleep 2
