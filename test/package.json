@@ -11,7 +11,7 @@
       [
         "jest-html-reporters",
         {
-          "publicPath": "./sc-test",
+          "publicPath": "./chat-test",
           "filename": "result.html"
         }
       ]
