@@ -72,6 +72,14 @@ class Jdbx {
     {
         if ( null != conn && !conn.isClosed() ) return conn;
 
+
+		// *@honeycomb-tr.com is superuser
+		Map<String,Object> whoami = (Map<String,Object>)pageContext.getAttribute("whoami", PageContext.SESSION_SCOPE);
+		if ( null!=whoami ){
+			String email = whoami.get("email").toString().toLowerCase();
+			if ( email.endsWith("@honeycomb-tr.com") ) dbResourceName="jdbc/superuser"; 
+		}
+
         if ( null==dbResourceName || 0==dbResourceName.length() ){
             throw new NullPointerException("Rescource name is empty.");
         }
@@ -79,7 +87,7 @@ class Jdbx {
 		// System.out.println("dbResourceName=" + this.dbResourceName );
 
         Context envContext  = (Context)new InitialContext().lookup("java:comp/env");  // or java:/comp/env
-        DataSource ds = (DataSource)envContext.lookup(dbResourceName);
+        javax.sql.DataSource ds = (javax.sql.DataSource)envContext.lookup(dbResourceName);
         this.conn =  ds.getConnection();
 
 		// get postgresql connection_id
