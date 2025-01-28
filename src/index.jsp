@@ -1,12 +1,20 @@
 ﻿﻿<%@page contentType="text/html;charset=utf-8"%>
+
+<%@ taglib uri="http://java.sun.com/jsp/jstl/sql" prefix="sql"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
+
+<%@ include file="/sdsrest/inc/jdbx.jspf" %>
+<%@ include file="/sdsrest/inc/json.jspf" %>
+
+<c:if test="${empty whoami}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
+
+<%--
 <%@include file="/20/hd.jsp"%>
+--%>
 <%@include file="/20/pgstart.jsp"%>
 <%
-if( userid == null ) {
-	String oldurl=request.getRequestURI() + "?" + request.getQueryString();
-	response.sendRedirect( "/20/sso.jsp?url=" + oldurl);
-	return;
-	}
 String ALLRight = getString(stmt, "select sdata from `system` where id='Office.AllRight'");
 String SCRight = getAccessRight(stmt, "system", userid );
 String office = getString(stmt, "select officeId from `user` where id='"+userid+"'");
