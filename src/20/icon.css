@@ -1,0 +1,319 @@
+/*
+	纯CSS制作的icon类。
+	
+	目的：
+		适配各种项目主题。
+		使用者不用修改本文件，在项目内就可以自由修改背景色和前景色。
+		
+	使用例：
+		缩放 - transform: scale(2);
+		旋转 - transform: rotate(45deg);
+		旋转+缩放 - transform : scale(2) rotate(45deg);
+	制作方法：
+		使用 boder / box-shadow 及 clip-path 绘图，用padding包裹背景。
+*/
+
+/* icon 通用设定 */
+	[icon] {	
+		display: inline-block; 
+		position: relative;
+		box-sizing: content-box;
+	}
+	[icon]:before, [icon]:after {
+		content:''; 
+		display: block; 
+		box-sizing: content-box;
+	}
+
+/* 回形针 */
+	[icon=paperclip] {padding: 2px 0 6px 2px; }
+	[icon=paperclip]:before {
+		width: 18px;
+		height: 8px;
+		border: 3px solid transparent;
+		box-shadow:
+			inset 	2px 	2px 	0 	0px,
+			inset 	2px 	-2px 	0 	0px,
+					-2px 	2px 	0 	0px,
+					-2px 	-2px 	0 	0px,
+					0px 	2px 	0 	0px;
+		border-radius: 40% 0 0 40%;
+		border-right: none;
+	}
+	[icon=paperclip]:after {
+		width: 9px;
+		height: 9px;
+		border: 2px solid;
+		border-left: none;
+		margin: -16px 0 0 16px;
+		border-radius: 0 40% 40% 0;
+	}
+
+/* 回形针2 */
+	[icon=paperclip2], [icon=paperclip2]:before, [icon=paperclip2]:after {
+		border: 2px solid;
+	}
+	[icon=paperclip2]  {
+		width: 19px;
+	    height: 13px;
+	    border-right-color: transparent;
+	    border-radius: 25% 25% 0 25%;
+	    padding: 0 5px 0 0;
+	}
+	[icon=paperclip2]:before {
+		width: 15px;
+    height: 3.5px;
+    border-right: none;
+    margin: 2.5px 0 0 3px;
+    border-radius: 30% 0 0 30%;
+	}
+	[icon=paperclip2]:after {
+		width: 10px;
+    height: 8px;
+    border-left: none;
+    margin: -12px 0 0 14px;
+    border-radius: 0 40% 40% 0;
+	}
+
+/* 标签 */
+	[icon=tag] { padding: 6px 9px; }	
+	[icon=tag]:before {
+		border: 6px solid transparent;
+		border-left-color: inherit;
+		box-shadow: -12px 0 0 0;
+		position: absolute;
+		top: 0;
+		left: 12px;
+	}
+
+/* 缩进 */
+	[icon=indent] {padding: 2px 10px 6px 0;}
+	[icon=indent]:before {
+		border: 5px solid transparent;
+		border-left-color: currentColor;
+	}
+	[icon=indent]:after {
+		position: absolute;
+		width: 8px;
+		border: 1px solid;
+		box-shadow: 0 6px 0 0, 0 12px 0 -0.5px, -10px 12px 0 -0.5px;
+		top: 2px;
+		left: 10px;
+	}
+
+/* 取消缩进 */
+	[icon=outdent] {padding: 0px 10px 18px 10px;}
+	[icon=outdent]:before {
+		border: 5px solid transparent;
+		border-right-color: currentColor;
+		position: absolute;
+	}
+	[icon=outdent]:after {
+		position: absolute;
+		width: 8px;
+		border: 1px solid;
+		box-shadow: 0 6px 0 0, 0 12px 0 -0.5px, 10px 12px 0 -0.5px;
+		top: 2px;
+		left: 0px;
+	}
+
+/* 左/右/中/两边 对齐，共用样式 */
+	[icon=justify-left],
+	[icon=justify-right],
+	[icon=justify-center],
+	[icon=justify-full]  {padding: 9px 10px; }
+	[icon=justify-left]:before,
+	[icon=justify-right]:before,
+	[icon=justify-center]:before,
+	[icon=justify-full]:before
+	 {
+		position: absolute;
+		top: 2px;
+		left: 1px;
+		width: 16px;
+		border: 1px solid;
+		opacity: 0.3;
+	}
+	
+/* 左对齐 */
+	[icon=justify-left]:after {
+		position: absolute;
+		top: 8px;
+		left: 1px;
+		width: 8px;
+		border: 1px solid;
+		box-shadow: 0 6px 0 0;
+	}
+	
+/* 右对齐 */
+	[icon=justify-right]:after {
+		position: absolute;
+		top: 8px;
+		left: 9px;
+		width: 8px;
+		border: 1px solid;
+		box-shadow: 0 6px 0 0;
+	}
+/* 居中对齐 */
+	[icon=justify-center]:after {
+		position: absolute;
+		top: 8px;
+		left: 6px;
+		width: 6px;
+		border: 1px solid;
+		box-shadow: 0 6px 0 0;
+	}
+	
+/* 两边对齐 */
+	[icon=justify-full]:after {
+		position: absolute;
+		top: 8px;
+		left: 1px;
+		width: 4px;
+		border: 1px solid;
+		box-shadow: 0 6px 0 0, 12px 0 0 0, 12px 6px 0 0;
+	}
+
+/* 有序列表 */
+	[icon=ordered-list] {padding:9px 10px;}
+	[icon=ordered-list]:before {
+		content: "1 2" !important;
+		font-size: 12px;
+		line-height: 12px;
+		width: 12px;
+		font-weight: 900;
+		transform: scale(0.8);
+		position: absolute;
+		top: -3px;
+		left: 0px;
+	}
+	[icon=ordered-list]:after {
+		width: 8px;
+		border: 1px solid;
+		box-shadow: 0 10px 0 0;
+		position: absolute;
+		top: 3px;
+	}
+	
+/* 无序列表 */
+	[icon=unordered-list] {padding: 9px 10px;}
+	[icon=unordered-list]:before {
+		width: 2px;
+		border: 2px solid;
+		box-shadow: 0 9px 0 0;
+		position: absolute;
+		top: 2px;
+		left: 2px;
+	}
+	[icon=unordered-list]:after {
+		width: 8px;
+		border: 1px solid;
+		box-shadow: 0 9px 0 0;
+		position: absolute;
+		top: 3px;
+	}
+
+/* link */
+	[icon=link] {padding: 9px 10px; }
+	[icon=link]:before {
+		border: 1px solid;
+		width: 5px;
+		box-shadow: 1px 0 0 0, 6px 4px 0 0, -6px 4px 0 0, 6px -4px 0 0, -6px -4px 0;
+		position: absolute;
+		top: 8px;
+		left: 8px;
+	}
+	[icon=link]:after {
+		padding: 5px 7px;
+		border-left: 3px solid;
+		border-right: 3px solid;
+		position: absolute;
+		top: 4px;
+		left: 2px;
+	}
+	
+/* quote */
+	[icon=quote] {padding: 9px 10px; }
+	[icon=quote]:before {
+		position: absolute;
+		top: 2px;
+		left: 4px;
+		border: 3px solid;
+		border-radius: 50%;
+		filter: drop-shadow(8px 0 0 currentColor);
+	}
+	[icon=quote]:after {
+		position: absolute;
+		top: 3px;
+		left: -2px;
+		padding: 4px;
+		border-right: 3px solid;
+		border-radius: 50%;
+		filter: drop-shadow(8px 0 0 currentColor);
+	}
+	
+/* beneath */
+	[icon=beneath] {padding: 9px 10px;}
+	[icon=beneath]:before {
+		width: 8px;
+		height: 8px;
+		position: absolute;
+		border-bottom: 2px solid;
+		border-right: 2px solid;
+		transform: rotate(45deg);
+		top: 0px;
+		left: 5px;
+	}
+	[icon=beneath]:after {
+		width: 16px;
+		border: 1px solid;
+		position: absolute;
+		bottom: -2px;
+		left: 1px;
+	}
+
+/* spread */
+	[icon=spread] {padding: 9px 10px;}
+	[icon=spread]:before {
+		width: 8px;
+		height: 8px;
+		position: absolute;
+		border-bottom: 2px solid;
+		border-right: 2px solid;
+		transform: rotate(45deg);
+		top: 9px;
+		left: 5px;
+	}
+	[icon=spread]:after { 
+		width: 8px;
+		height: 8px;
+		position: absolute;
+		border-top: 2px solid;
+		border-right: 2px solid;
+		transform: rotate(-45deg);
+		top: 4px;
+		left: 5px;
+	}
+
+/* fold */
+	[icon=fold] {padding: 9px 10px;}
+	[icon=fold]:before {
+		width: 8px;
+		height: 8px;
+		position: absolute;
+		border-bottom: 2px solid;
+		border-right: 2px solid;
+		transform: rotate(45deg);
+		top: -1px;
+		left: 5px;
+	}
+	[icon=fold]:after { 
+		width: 8px;
+		height: 8px;
+		position: absolute;
+		border-top: 2px solid;
+		border-right: 2px solid;
+		transform: rotate(-45deg);
+		top: 15px;
+		left: 5px;
+	}
