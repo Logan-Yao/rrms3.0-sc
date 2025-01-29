@@ -204,7 +204,7 @@ FROM shared.chatdraft
 WHERE created_by = :userid AND cid = :cid
 AND (
     CASE
-        WHEN :organization_id = 'd403e6ab-3fd2-44d0-99c2-131c3b93084a' THEN organization_id = :src
+        WHEN :organization_id::varchar = 'd403e6ab-3fd2-44d0-99c2-131c3b93084a' THEN organization_id::varchar = :src
         ELSE TRUE
     END
 );
@@ -347,7 +347,7 @@ LEFT JOIN (
     hc_cmt, 
     id
   FROM shared.chatlist
-  WHERE :organization_id = 'd403e6ab-3fd2-44d0-99c2-131c3b93084a'
+  WHERE :organization_id::varchar = 'd403e6ab-3fd2-44d0-99c2-131c3b93084a'
   AND cid = :cid
 ) cla
 ON cl.id = cla.id;
