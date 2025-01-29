@@ -10,6 +10,15 @@
 
 <c:if test="${empty whoami}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
 
+<%
+
+String srcalias = "toho=toho-titanium-cat\n数据库名=子域名";
+String appid = "rrms-admin";
+String appkey = "63c5cc2de4b1870b9f5bd75a8f14326e7fe4e673";
+String appcode = "6da16d8cb2e3387f9a3aec5345bddf57e8232150";
+%>
+
+
 <head>
 <link rel="stylesheet" type="text/css" href="/20/pico.css">
 <link rel="stylesheet" type="text/css" href="/20/icon.css?v=09">
@@ -886,4 +895,3 @@
 	.finally(() => axios.get('user.jsp')) // 更新用户权限
 	
 </script>
-
