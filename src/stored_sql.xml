@@ -1,560 +1,548 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <root>
   <row>
-    <id>DC_cas_law_search</id>
-    <name>从group_cas 和 group_law 查询群化合物信息</name>
-    <sqltype>SELECT</sqltype>
+    <id>just_a_sample</id>
+    <name>sample</name>    <sqltype>SELECT</sqltype>
     <sqlstatement>
       <![CDATA[
       /*
       call `dc`.`DC_cas_law_search`(:cas, :dcid, :DC_d4_d2);
-      set :DC_d4_d2= 'DC_0368_03'
-      set :cas= '68891-87-2'
-      set :dcid= '03683'
       */
-
       SELECT tar.*, :cas AS `realcas`
-      FROM dc.`@DC_d4_d2@` tar
-      JOIN (
-        SELECT l.chem
-        FROM dc.group_law l
-        JOIN dc.group_cas c
-        ON c.HCID = l.HCID
-        AND l.dcid = :dcid
-        AND c.cas = :cas
-        AND l.deleteon IS NULL
-        AND c.deleteon IS NULL
-      ) g
-      ON tar.name = g.chem
+      from dc.abc as tar
       ]]>
     </sqlstatement>
     <comment></comment>
   </row>
 
-  <row>
-    <id>DC_cas_law_search.id</id>
-    <name>東洋紡：通过物质Id从group_cas 和 group_law 查询群化合物信息</name>
-    <sqltype>SELECT</sqltype>
-    <sqlstatement>
-      <![CDATA[
-      #call `sid_law_search`(:id, :dcid, :DC_d4_d2);
-      SELECT tar.*, ifnull(g.cas,'') AS `realcas`
-      FROM dc.`@DC_d4_d2@` tar
-      JOIN (
-        SELECT l.chem , ifnull(s.cas2,s.cas) as cas
-        FROM dc.group_law l
-        left join RRMSsub s 
-        ON s.id = :id
-        JOIN dc.group_cas c
-        ON c.HCID = l.HCID AND l.dcid = :dcid AND c.deleteon IS NULL
-        WHERE c.cas = ifnull(s.cas2,s.cas) 
-        AND l.deleteon IS NULL
-      ) g
-      ON tar.name = g.chem
-      ]]>
-    </sqlstatement>
-    <comment></comment>
-  </row>
 
-  <row>
-    <id>authed-routes</id>
-    <name>get-routes</name>
-    <sqltype>SELECT</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        SELECT r.id, r.name, r.path, r.description, r.service_id as routes, b.user_id is not null as granted 
-        FROM app.users u
-        inner join rrms.users ru on ru.id = u.user_id
-        inner join app.organizations_services os on os.organization_id = u.organization_id
-        inner join rrms.routes r on r.service_id = os.service_id
-        left join (
-        select ur.user_id from app.users_roles ur
-        inner join app.roles_routes rr on rr.role_id = ur.role_id
-        ) b on b.user_id = u.user_id
-        where u.user_id = :user_id
-      ]]>
-    </sqlstatement>
-    <comment></comment>
-  </row>
+<row>
+<id>chat-read.update@chat</id>
+<name>根据 cid 更新 chatlist.readBy</name><sqltype>UPDATE</sqltype>
+<sqlStatement>
+<![CDATA[
+UPDATE shared.chatlist
+set readBy = concat_ws('; ', readBy, :userid)
+where cid = :cid 
+AND if(replyID = '' , 1, replyID = :replyID)
+AND case when  left(SESSION_USER(), 5) = 'admin' and :src !='' and :src is not null
+ then :src = src OR :src = src2
+ else src = SUBSTRING_INDEX(SESSION_USER(), '@', 1) or src2 = SUBSTRING_INDEX(SESSION_USER(), '@', 1)
+ end
+;
 
-  <row>
-    <id>init-me</id>
-    <name>get个人信息</name>
-    <sqltype>SELECT</sqltype>
-    <sqlstatement>
-      <![CDATA[
-              select u2.id,
-              u2.email,
-              u.organization_id,
-              u2.state,
-              json_object(ARRAY[ 'firstName',u.first_name, 'lastName',u.last_name, 'displayName',u.display_name, 'photoUrl',u.photo_url ]) as profile,
-              u.preference,
-              rl.roles,
-              u2.created_at,
-              u2.created_by,
-              u2.updated_at,
-              u2.updated_by
-        from app.users u
-        inner join app.organizations org on org.id = u.organization_id
-        inner join rrms.users u2 on u2.id = u.user_id
-        left join
-        ( select ur.user_id,
-                  json_agg( json_object(ARRAY['id', cast(r.id as text),'name',r.name,'color',r.color]) ) as roles
-          from app.roles r
-          inner join app.users_roles ur on ur.role_id = r.id
-          group by ur.user_id) rl on rl.user_id = u.user_id
-        where u.user_id=:user_id
-      ]]>
-    </sqlstatement>
-    <comment></comment>
-  </row>
+]]>
+</sqlStatement>
+<comment>RRMS</comment>
+</row>
 
-  <row>
-    <id>init-put-me</id>
-    <name>put个人信息</name>
-    <sqltype>UPDATE</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        UPDATE app.users
-        SET 
-          preference = json(:preference)
-        WHERE user_id = :user_id
-      ]]>
-    </sqlstatement>
-    <comment></comment>
-  </row>
 
-  <row>
-    <id>users-list</id>
-    <name>用户一览</name>
-    <sqltype>SELECT</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        select  
-          u.* ,
-          json_arrayagg(r.name) as roles
-        from app.users u
-        inner join app.organizations org 
-          on org.id = u.organization_id
-        left join app.users_roles ur
-          on ur.user_id = u.id
-        left join app.roles r
-          on r.id = ur.role_id
-        group by u.id
-        /* limit :limit  offset :offset */
-      ]]>
-    </sqlstatement>
-    <comment></comment>
-  </row>
+<row>
+<id>chat-reply@chat</id>
+<name>根据 cid 追加 chat 回复</name><sqltype>INSERT</sqltype>
+<sqlStatement>
+<![CDATA[
+INSERT INTO shared.chat (cid, body, CreateBy, src)
+ values(:cid, :body, :userid, 
+  case when left(SESSION_USER(), 5) = 'admin' and :src is not null and :src !=''
+  then :src
+  else SUBSTRING_INDEX(SESSION_USER(), '@', 1)
+  end
+ )
+;
+]]>
+</sqlStatement>
+<comment>RRMS</comment>
+</row>
 
-  <row>
-    <id>update-users-list</id>
-    <name>更新用户显示名</name>
-    <sqltype>UPDATE</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        update app.users
-        set display_name=:display_name
-        WHERE user_id = uuid(:id)
-      ]]>
-    </sqlstatement>
-    <comment></comment>
-  </row>
 
-  <row>
-    <id>users-list-id</id>
-    <name>get指定用户信息</name>
-    <sqltype>SELECT</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        select 
-          u2.id , u2.email , 
-          u.display_name ,
-          u.organization_id ,
-          u2.archived ,
-          json_object(ARRAY['firstName',u.first_name,'lastName',u.last_name]) as profile,
-          json_arrayagg(r.name) as roles ,
-          u2.created_at , u2.created_by , u2.updated_at , u2.updated_by
-        from app.users u
-        inner join app.organizations org 
-          on org.id = u.organization_id
-        inner join rrms.users u2 on u2.id = u.user_id
-        left join app.users_roles ur
-          on ur.user_id = u.id
-        left join app.roles r
-          on r.id = ur.role_id
-        where u2.id=uuid(:id)
-        group by u2.id , u.organization_id , u.display_name , u.first_name , u.last_name
-      ]]>
-    </sqlstatement>
-    <comment></comment>
-  </row>
+<row>
+<id>chat-update-admin2@chat</id>
+<name>根据 cid 更新 chatlist 的7 个字段，HC专用</name>
+<sqltype>UPDATE</sqltype>
+<sqlStatement>
+<![CDATA[
+/*
+ 只有 admin 才能保存。
+*/
 
-  <row>
-    <id>delete-users-id</id>
-    <name>del-指定用户(disabled)</name>
-    <sqltype>UPDATE</sqltype>
-    <sqlstatement>
-      <![CDATA[
-      update rrms.users set disabled=true where id=uuid(:id)
-      ]]>
-    </sqlstatement>
-    <comment></comment>
-  </row>
+UPDATE shared.chatlist
+set schedule  = if(:schedule = '', null, :schedule), 
+ links  = :links,
+ basetag  = :basetag,
+ tags  = :tags,
+ tagshc  = :tagshc,
+ isdev  = :isdev,
+ fee  = :fee
+where cid = :cid
+AND  left(SESSION_USER(), 5) = 'admin'
+AND  (:src = src OR :src = src2)
 
-  <row>
-    <id>iam-permission</id>
-    <name>permission</name>
-    <sqltype>SELECT</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        SELECT * FROM rrms.permissions
-        ORDER BY id ASC 
-      ]]>
-    </sqlstatement>
-    <comment></comment>
-  </row>
+]]>
+</sqlStatement>
+<comment>RRMS</comment>
+</row>
 
-  <row>
-    <id>iam-role</id>
-    <name>sel-role</name>
-    <sqltype>SELECT</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        SELECT r.* ,
-          json_arrayagg(p.id) as permissions
-        FROM app.roles r
-        inner join app.roles_permissions rp on rp.role_id = r.id
-        inner join rrms.permissions p on rp.permission_id = p.id 
-        inner join app.users u on u.organization_id = r.organization_id
-        where u.user_id = :user_id
-        group by r.id
-      ]]>
-  </sqlstatement>
-  <comment></comment>
-  </row>
 
-  <row>
-    <id>insert-iam-role</id>
-    <name>ins-role</name>
-    <sqltype>INSERT</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        insert into app.roles (id,color,description,name,created_at,created_by)
-        values (gen_random_uuid(),:color,:description,:name,now(),:user_id)
-      ]]>
-  </sqlstatement>
-  <comment></comment>
-  </row>
+<row>
+<id>chat-update-admin3@chat</id>
+<name>根据 cid 更新 chatlist 的 6 个字段，HC专用</name>
+<sqltype>UPDATE</sqltype>
+<sqlStatement>
+<![CDATA[
+/*
+	只有 admin 才能保存。
+*/
 
-  <row>
-    <id>delete-iam-role</id>
-    <name>del-role</name>
-    <sqltype>DELETE</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        delete from app.roles where id = uuid(:id)
-      ]]>
-  </sqlstatement>
-  <comment></comment>
-  </row>
+UPDATE shared.chatlist
+set schedule  = if(:schedule = '', null, :schedule), 
+ links  = :links,
+ basetag  = :basetag,
+ tags  = :tags,
+ tagshc  = :tagshc,
+ isdev  = :isdev,
+ fee  = :fee,
+ hc_cmt     = :hc_cmt,
+ hc_prior = :hc_prior
+where cid = :cid
+AND  left(SESSION_USER(), 5) = 'admin'
+AND  (:src = src OR :src = src2)
 
-  <row>
-    <id>update-iam-role</id>
-    <name>put-role</name>
-    <sqltype>UPDATE</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        UPDATE app.roles a
-        SET 
-          color = :color,
-          description = :description,
-          name = :name,
-          updated_at = NOW(),
-          updated_by = :user_id
-        WHERE a.id = uuid(:id)
-      ]]>
-  </sqlstatement>
-  <comment></comment>
-  </row>
+]]>
+</sqlStatement>
+<comment>RRMS</comment>
+</row>
 
-  <row>
-    <id>iam-ac-routes</id>
-    <name>routes</name>
-    <sqltype>SELECT</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        SELECT a.* , array_agg(d.name) as roles FROM rrms.routes a
-        /*inner join rrms.services b on a.service_id = b.id*/
-        inner join app.organizations_services c on c.service_id = a.service_id
-        inner join app.roles d on d.organization_id = c.organization_id
-        inner join app.users u on u.organization_id = c.organization_id
-        where u.user_id=:user_id
-        group by a.id
-        ORDER BY a.id ASC 
-      ]]>
-  </sqlstatement>
-  <comment></comment>
-  </row>
 
-  <row>
-    <id>update-iam-ac-routes</id>
-    <name>upd-routes</name>
-    <sqltype>UPDATE</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        update rrms.routes
-        set name=:name , description=:description
-        where id = :id
-      ]]>
-  </sqlstatement>
-  <comment></comment>
-  </row>
+<row>
+<id>chat-update-common@chat</id>
+<name>根据 cid 更新 chatlist  的 3 个字段，共用。</name>
+<sqltype>UPDATE</sqltype>
+<sqlStatement>
+<![CDATA[
+/*
+SET @cid = 2;
+SET @src = 'shared';
+*/
 
-  <row>
-    <id>get-services</id>
-    <name>sel-services</name>
-    <sqltype>SELECT</sqltype>
-    <sqlstatement>
-      <![CDATA[
-      SELECT 
-          s.id, 
-          s.name, 
-          s.description, 
-          routes_data.routes, 
-          CASE 
-              WHEN os.service_id IS NOT NULL THEN true 
-              ELSE false 
-          END AS enabled
-      FROM rrms.services s
-      LEFT JOIN (
-          SELECT 
-              service_id, 
-              COUNT(*) AS count 
-          FROM app.organizations_services
-          WHERE organization_id = :organization_id::uuid
-          GROUP BY service_id
-      ) AS os ON os.service_id = s.id
-      INNER JOIN (
-          SELECT 
-              service_id, 
-              json_agg(
-                  json_build_object(
-                      'id', id,
-                      'name', name,
-                      'description', description,
-                      'path', path,
-                      'serviceId', service_id,
-                      'granted', true
-                  )
-              ) AS routes
-          FROM rrms.routes
-          WHERE service_id IS NOT NULL
-          GROUP BY service_id
-      ) AS routes_data ON s.id = routes_data.service_id
-      ORDER BY s.id ASC
-      ]]>
-  </sqlstatement>
-  <comment></comment>
-  </row>
+UPDATE shared.chatlist
+set deadline = if(:deadline = '', null, :deadline),
+ state = :state,
+ complete = :complete
+where cid = :cid 
+AND case when  left(SESSION_USER(), 5) = 'admin' and :src !='' and :src is not null
+ then :src = src OR :src = src2
+ else src = SUBSTRING_INDEX(SESSION_USER(), '@', 1) or src2 = SUBSTRING_INDEX(SESSION_USER(), '@', 1)
+ end
+;
+]]>
+</sqlStatement>
+<comment>RRMS</comment>
+</row>
 
-  <row>
-    <id>get-languages</id>
-    <name>sel-languages</name>
-    <sqltype>SELECT</sqltype>
-    <sqlstatement>
-      <![CDATA[
-      SELECT code FROM rrms.languages
-      where enabled = true
-      ORDER BY id ASC 
-      ]]>
-  </sqlstatement>
-  <comment></comment>
-  </row>
 
-  <row>
-    <id>get-substances-list</id>
-    <name>sel-substances-list</name>
-    <sqltype>SELECT</sqltype>
-    <sqlstatement>
-      <![CDATA[
-      select s.id , s.name , a.cass , 
-        s.status , s.type , s.custom , s.organization_id ,
-        s.created_at , s.updated_at ,
-        cre.createdBy , upd.updatedBy
-      from app.substances s
-        inner join (
-          select substance_id , json_agg(cas) as cass
-          from app.substances_cass
-          group by substance_id
-        ) a on a.substance_id = s.id
-        left join (
-          select user_id , json_object(ARRAY['id',cast(user_id as text),'displayName',display_name,'photoUrl',photo_url]) as createdBy
-          from app.users
-        ) cre on cre.user_id = s.created_by
-        left join (
-          select user_id , json_object(ARRAY['id',cast(user_id as text),'displayName',display_name,'photoUrl',photo_url]) as updatedBy
-          from app.users
-        ) upd on upd.user_id = s.updated_by
-      ]]>
-  </sqlstatement>
-  <comment></comment>
-  </row>
+<row>
+<id>chat-update@chat</id>
+<name>根据 cid 更新 chatlist 记录</name>
+<sqltype>UPDATE</sqltype>
+<sqlStatement>
+<![CDATA[
+/*
+SET @cid = 2;
+SET @src = 'shared';
+*/
 
-  <row>
-    <id>get-substances-id</id>
-    <name>sel-substances-id</name>
-    <sqltype>SELECT</sqltype>
-    <sqlstatement>
-      <![CDATA[
-      SELECT * FROM app.substances where id=uuid(:id)
-      ]]>
-  </sqlstatement>
-  <comment></comment>
-  </row>
+UPDATE shared.chatlist
+set deadline = if(:deadline = '', null, :deadline),
+ state = :state,
+ complete = :complete,
+ tags =:tags,
+ links = :links,
+ isdev = :isdev,
+ fee = :fee,
+ schedule = if(:schedule = '', null, :schedule)
+where cid = :cid 
+AND case when  left(SESSION_USER(), 5) = 'admin' and :src !='' and :src is not null
+ then :src = src OR :src = src2
+ else src = SUBSTRING_INDEX(SESSION_USER(), '@', 1) or src2 = SUBSTRING_INDEX(SESSION_USER(), '@', 1)
+ end
+;
+]]>
+</sqlStatement>
+<comment>RRMS</comment>
+</row>
 
-  <row>
-    <id>del-substances-id</id>
-    <name>delete-substances-id</name>
-    <sqltype>DELETE</sqltype>
-    <sqlstatement>
-      <![CDATA[
-      delete FROM app.substances where id=uuid(:id)
-      ]]>
-  </sqlstatement>
-  <comment></comment>
-  </row>
 
-  <row>
-    <id>del-materials-id</id>
-    <name>delete-materials-id</name>
-    <sqltype>DELETE</sqltype>
-    <sqlstatement>
-      <![CDATA[
-      delete FROM app.materials where id=uuid(:id)
-      ]]>
-  </sqlstatement>
-  <comment></comment>
-  </row>
+<row>
+<id>chatdraft-add@chat</id>
+<name>RRMS 追加或更新chat draft</name>
+<sqltype>INSERT</sqltype>
+<sqlStatement>
+<![CDATA[
+INSERT INTO shared.chatdraft(cid, createBy, body, src)
+VALUES(:cid, :userid, :body,
+ if(left(user(),5) = 'admin'  , :src  , substring_index(user(),'@',1) )
+ )
+ON DUPLICATE KEY 
+UPDATE body = :body, updateOn = NOW()
+;
 
-  <row>
-    <id>del-products-id</id>
-    <name>delete-products-id</name>
-    <sqltype>DELETE</sqltype>
-    <sqlstatement>
-      <![CDATA[
-      delete FROM app.products where id=uuid(:id)
-      ]]>
-  </sqlstatement>
-  <comment></comment>
-  </row>
+]]>
+</sqlStatement>
+<comment>RRMS</comment>
+</row>
 
-  <row>
-    <id>del-customize-translations</id>
-    <name>delete-customize-translations</name>
-    <sqltype>DELETE</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        delete from app.organizations_translations 
-        where lng=:lng and ns=:ns and organization_id=:organization_id::uuid
-        ]]>
-    </sqlstatement>
-    <comment></comment>
-  </row>
 
-  <row>
-    <id>sel-entity</id>
-    <name>select-entity</name>
-    <sqltype>SELECT</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        SELECT * FROM app.entities
-      ]]>
-    </sqlstatement>
-    <comment></comment>
-  </row>
+<row>
+<id>chatdraft.cid@chat</id>
+<name>RRMS 根据cid 获取 chat draft</name>
+<sqltype>SELECT</sqltype>
+<sqlStatement>
+<![CDATA[
+SELECT *
+FROM shared.chatdraft
+WHERE created_by = :user_id AND cid = :cid
+AND (
+    CASE
+        WHEN :organization_id = 'd403e6ab-3fd2-44d0-99c2-131c3b93084a' THEN organization_id = :src
+        ELSE TRUE
+    END
+);
 
-  <row>
-    <id>sel-action</id>
-    <name>select-action</name>
-    <sqltype>SELECT</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        SELECT * FROM app.entities_actions
-      ]]>
-    </sqlstatement>
-    <comment></comment>
-  </row>
+]]>
+</sqlStatement>
+<comment>
+只有 hc 可以获取任意公司的数据。其他组织只能获取自己的数据。
+</comment>
+</row>
 
-  <row>
-    <id>sel-entities-types</id>
-    <name>select-entities-types</name>
-    <sqltype>SELECT</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        select * from app.entities_types 
-        where entity_id=:entity
-        ]]>
-    </sqlstatement>
-    <comment></comment>
-  </row>
 
-  <row>
-    <id>ins-entities-types</id>
-    <name>insert-entities-types</name>
-    <sqltype>INSERT</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        insert into app.entities_types 
-          (id , entity_id , organization_id , "type" , description , color , created_at , created_by)
-          select gen_random_uuid() , id , :organization_id , :type , :description , :color  , now() , :user_id
-          from app.entities 
-          where entity=:entity
-        ]]>
-    </sqlstatement>
-    <comment></comment>
-  </row>
+<row>
+<id>chatfile-add@chat</id>
+<name>根据 cid 上传 附件</name>
+<sqltype>INSERT</sqltype>
+<sqlStatement>
+<![CDATA[
+INSERT INTO shared.chatfile (CreateBy, filename, size, base64, cid, rid, src)
+values (:userid, :filename, :size, :base64, :cid, :rid, 
+ case when left(SESSION_USER(), 5)  = 'admin' AND :src !='' AND :src is not null
+ then :src
+ else SUBSTRING_INDEX(SESSION_USER(), '@', 1)
+ end
+)
+]]>
+</sqlStatement>
+<comment>RRMS</comment>
+</row>
 
-  <row>
-    <id>del-entities-types</id>
-    <name>delete-entities-types</name>
-    <sqltype>DELETE</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        delete from app.entities_types 
-        where id=uuid(:id)
-        ]]>
-    </sqlstatement>
-    <comment></comment>
-  </row>
 
-  <row>
-    <id>ins-entities-statuses</id>
-    <name>insert-entities-statuses</name>
-    <sqltype>INSERT</sqltype>
-    <sqlstatement>
-      <![CDATA[
-      insert into app.entities_statuses 
-        (id , entity_id , organization_id , "status" , description , color , created_at , created_by)
-        select gen_random_uuid() , id , :organization_id , :status , :description , :color  , now() , :user_id
-        from app.entities 
-        where entity=:entity
-        ]]>
-    </sqlstatement>
-    <comment></comment>
-  </row>
+<row>
+<id>chatfile.id@chat</id>
+<name>根据 id 读取 chatfileV 对应记录</name>
+<sqltype>SELECT</sqltype>
+<sqlStatement>
+<![CDATA[
+select *
+from shared.chatfileV
+where id = :id
 
-  <row>
-    <id>del-entities-statuses</id>
-    <name>delete-entities-statuses</name>
-    <sqltype>DELETE</sqltype>
-    <sqlstatement>
-      <![CDATA[
-        delete from app.entities_statuses 
-        where id=uuid(:id)
-        ]]>
-    </sqlstatement>
-    <comment></comment>
-  </row>
+]]>
+</sqlStatement>
+<comment>RRMS</comment>
+</row>
+
+<row>
+<id>chatlist-add4@chat</id>
+<name>RRMS 新建 chat 记录并获得 cid</name>
+<sqltype>INSERT</sqltype>
+<sqlStatement>
+<![CDATA[
+INSERT INTO shared.chatlist (
+    id,
+    title,
+    body,
+    tags,
+    basetag,
+    deadline,
+    created_by,
+    organization_id,
+    created_at,
+    schedule,
+    cid
+)
+VALUES (
+  default, :title, :body, :tags, :basetag, :deadline, :userid, :organization_id, NOW(),
+  NOW() + INTERVAL '7 day',
+  (SELECT COALESCE(MAX(cid), 0) + 1 FROM shared.chatlist WHERE organization_id = :organization_id)
+);
+RETURNING cid, organization_id, id as lid;
+]]>
+</sqlStatement>
+<comment>RRMS</comment>
+</row>
+
+<row>
+<id>chatlist.allWithReply@chat</id>
+<name>RRMS 查看 chat 一览，包括最新的回复</name>
+<sqltype>SELECT</sqltype>
+<sqlStatement>
+<![CDATA[
+# SET :src =''; 
+
+SELECT *
+FROM
+(
+ SELECT l.*, c.body AS reply , c.createOn AS replyOn, c.CreateBy as replyBy
+ from(
+  select *
+  from shared.chatlistV
+  where if(:src = '',  1,  src = if(right(:src, 1) = 2, :src, concat(:src, '2')) )
+ ) l
+ LEFT JOIN shared.chatV c
+ ON l.replyID = c.id
+) l2
+
+order by IFNULL(replyOn, createOn) desc
+;
+]]>
+</sqlStatement>
+<comment>RRMS</comment>
+</row>
+
+
+<row>
+<id>chatlist.cid@chat</id>
+<name>根据 cid 读取 chatlist 对应 记录</name>
+<sqltype>SELECT</sqltype>
+<sqlStatement>
+<![CDATA[
+
+SELECT 
+  cl.*, 
+  cf.files, 
+  cla.hc_prior, 
+  cla.hc_cmt
+FROM (
+  SELECT *
+  FROM shared.chatlist
+  WHERE cid = :cid
+  AND :organization_id = organization_id
+) cl
+
+LEFT JOIN (
+  SELECT 
+    src, 
+    json_agg(json_build_object('filename', filename, 'rid', rid, 'id', id, 'size', size)) AS files
+  FROM shared.chatfile
+  WHERE rid = 0
+  AND cid = :cid
+  AND :organization_id = organization_id
+  GROUP BY src
+) cf
+ON cf.organization_id = cl.organization_id
+
+LEFT JOIN (
+  SELECT 
+    hc_prior, 
+    hc_cmt, 
+    id
+  FROM shared.chatlist
+  WHERE :organization_id = 'd403e6ab-3fd2-44d0-99c2-131c3b93084a'
+  AND cid = :cid
+) cla
+ON cl.id = cla.id;
+
+]]>
+</sqlStatement>
+<comment>
+使用 organization_id 替换 src 进行判别。
+</comment>
+</row>
+
+
+<row>
+<id>chatreply.cid.desc@chat</id>
+<name>根据 cid 读取 chat 回复记录，最新在最前</name>
+<sqltype>SELECT</sqltype>
+<sqlStatement>
+<![CDATA[
+
+/*
+SET @cid = '2';
+SET @src = 'shared';
+*/
+
+SELECT c.*, f.files
+FROM shared.chatV c
+JOIN shared.chatlistV cl
+ON c.cid = cl.cid
+AND (c.src = cl.src OR c.src = cl.src2)
+AND c.cid = :cid
+AND case when   left(SESSION_USER(), 5) = 'admin'  AND :src !='' AND :src is not null
+ then :src = cl.src OR :src = cl.src2
+ else cl.src = SUBSTRING_INDEX(SESSION_USER(), '@', 1) or cl.src2 = SUBSTRING_INDEX(SESSION_USER(), '@', 1)
+ end
+left join (
+ select cid, rid, src, 
+  json_arrayagg(json_object('filename', filename, 'rid', rid, 'id', id, 'size', size)) AS files
+ from shared.chatfileV
+ where case when  left(SESSION_USER(), 5) = 'admin' AND :src !='' AND :src is not null
+  then src = :src  or src = concat(:src , 2) or src = left(:src, length(:src) - 1)
+  ELSE src = SUBSTRING_INDEX(SESSION_USER(), '@', 1)
+  END
+ group by src, cid, rid
+) f
+on c.cid = f.cid 
+and c.id = f.rid
+and c.src = f.src
+
+order by c.createOn desc
+;
+]]>
+</sqlStatement>
+<comment>RRMS</comment>
+</row>
+
+
+<row>
+<id>chatuser-list@chat</id>
+<name>RRMS 显示可以发信的user</name>
+<sqltype>SELECT</sqltype>
+<sqlStatement>
+<![CDATA[
+select *
+from  shared.chatuser
+where if(SUBSTRING_INDEX(SESSION_USER(), '@', 1) = 'admin2',  
+ src = :src or src = concat(:src, '2') or concat(src, '2') = :src 
+ , 0)
+and company != ''
+
+]]>
+</sqlStatement>
+<comment>RRMS</comment>
+</row>
+
+
+<row>
+<id>insert.GitLog@chat</id>
+<name>RRMS追加更新版本信息</name>
+<sqltype>insert</sqltype>
+<sqlStatement>
+<![CDATA[
+insert ignore into GitLog
+( id, date, VFrom, VTo, CreateBy, CreateOn)
+values
+(unix_timestamp(now()),curdate(), :oldbuildid, :newbuildid, :userid, now())
+
+]]>
+</sqlStatement>
+<comment>RRMS.insert</comment>
+</row>
+
+
+<row>
+<id>select.BulletinBoard@chat</id>
+<name>RRMS掲示板</name>
+<sqltype>SELECT</sqltype>
+<sqlStatement>
+<![CDATA[
+select * from dc.`BulletinBoard`
+where PublicOn is not null and PublicOn<=curdate()
+order by PublicOn desc
+limit 5
+
+]]>
+</sqlStatement>
+<comment>null</comment>
+</row>
+
+
+<row>
+<id>select.GitVersion.all@chat</id>
+<name>版本一览</name>
+<sqltype>SELECT</sqltype>
+<sqlStatement>
+<![CDATA[
+select a.* from dc.`GitVersion` a
+left join (select * from `hcsys` where id='table_schema') b on a.publicUser like concat('%',b.name,'%')
+where a.publicUser is null or b.id is not null
+order by a.buildid desc
+]]>
+</sqlStatement>
+<comment>null</comment>
+</row>
+
+
+<row>
+<id>select.GitVersion.latest@chat</id>
+<name>生产环境获取测试环境最新版本</name>
+<sqltype>SELECT</sqltype>
+<sqlStatement>
+<![CDATA[
+select b.* , a.id
+from `GitLog`  a
+inner join dc.`GitVersion` b on a.VTo = b.buildId
+left join (select * from `hcsys` where id='table_schema') c on b.publicUser like concat('%',c.name,'%')
+where b.publicUser is null or c.id is not null
+order by a.CreateOn desc limit 1
+]]>
+</sqlStatement>
+<comment>null</comment>
+</row>
+
+
+<row>
+<id>select.GitVersion.now.demo@chat</id>
+<name>demo环境当前版本</name>
+<sqltype>SELECT</sqltype>
+<sqlStatement>
+<![CDATA[
+select b.*
+from `GitLog`  a
+inner join (
+  select a.* from dc.`GitVersion` a
+  left join (select * from `hcsys` where id='table_schema') b on a.publicUser like concat('%',b.name,'%')
+  where a.publicUser is null or b.id is not null
+) b on a.VTo = b.buildId and (a.Vprod is not null and a.Vprod!='')
+order by a.UpdateOn desc limit 1
+]]>
+</sqlStatement>
+<comment>null</comment>
+</row>
+
+
+<row>
+<id>select.GitVersion.now@chat</id>
+<name>生产环境当前版本</name>
+<sqltype>SELECT</sqltype>
+<sqlStatement>
+<![CDATA[
+select b.*
+from `GitLog`  a
+inner join (
+  select a.* from dc.`GitVersion` a
+  left join (select * from `hcsys` where id='table_schema') b on a.publicUser like concat('%',b.name,'%')
+  where a.publicUser is null or b.id is not null
+) b on a.VTo = b.buildId and (a.Vprod is not null and a.Vprod!='')
+order by a.UpdateOn desc limit 1
+]]>
+</sqlStatement>
+<comment>null</comment>
+</row>
+
+
+<row>
+<id>update.GitLog@chat</id>
+<name>RRMS更新生成環境版本信息</name>
+<sqltype>update</sqltype>
+<sqlStatement>
+<![CDATA[
+update GitLog set Vprod = :newbuildid , updateby = :userid , updateon = now()
+where id = :id
+
+]]>
+</sqlStatement>
+<comment>RRMS.update</comment>
+</row>
 
 </root>
