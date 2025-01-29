@@ -1,6 +1,6 @@
 <script>
 let net         = (key, para=0)     =>{
-    let sdsuri		= '/sdsrest/pub/db/'
+    let sdsuri		= '/chat/sdsrest/pub/db/'
     let sqluri		= sdsuri + 'stored_sql.jsp?SQL_ID='
     let pubsqluri	= '/stored_sql.jsp?SQL_ID='
     let sqlins		= sdsuri + 'merge.jsp?TABLE_NAME='

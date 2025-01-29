@@ -201,7 +201,7 @@ UPDATE body = :body, updateOn = NOW()
 <![CDATA[
 SELECT *
 FROM shared.chatdraft
-WHERE created_by = :user_id AND cid = :cid
+WHERE CreateBy = :userid AND cid = :cid
 AND (
     CASE
         WHEN :organization_id = 'd403e6ab-3fd2-44d0-99c2-131c3b93084a' THEN organization_id = :src
