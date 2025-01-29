@@ -520,7 +520,7 @@ String appcode = "6da16d8cb2e3387f9a3aec5345bddf57e8232150";
 
 <%@include file="pop-window.html"%>
 
-<%@include file="/chat/20/commonJS.jsp"%>
+<%@include file="/20/commonJS.jsp"%>
 <script type="text/javascript" charset="UTF-8"  src='/chat/20/axios.min.js?v=1.0'></script> 
 <script type="text/javascript" charset="UTF-8"  src='/chat/20/petite-vue.iife.js'></script> 
 <script type="text/javascript" charset="UTF-8"  src='/chat/20/jquery-1.6.1.min.js'></script> 
