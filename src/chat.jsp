@@ -905,6 +905,5 @@ String appcode = "6da16d8cb2e3387f9a3aec5345bddf57e8232150";
 	PetiteVue.createApp().mount("#main");
 	urlchk()
 	.then(() => draftload())
-	.finally(() => axios.get('user.jsp')) // 更新用户权限
 	
 </script>
