@@ -33,10 +33,10 @@ String appcode = "6da16d8cb2e3387f9a3aec5345bddf57e8232150";
 
 
 <head>
-<link rel="stylesheet" type="text/css" href="/20/pico.css">
-<link rel="stylesheet" type="text/css" href="/20/icon.css?v=09">
+<link rel="stylesheet" type="text/css" href="/chat/20/pico.css">
+<link rel="stylesheet" type="text/css" href="/chat/20/icon.css?v=09">
 
-<script src="/20/common.js" type="text/javascript"></script>
+<script src="/chat/20/common.js" type="text/javascript"></script>
 <title>RRMSサポート詳細</title>
 <style>
 	body * { 
@@ -520,10 +520,10 @@ String appcode = "6da16d8cb2e3387f9a3aec5345bddf57e8232150";
 
 <%@include file="pop-window.html"%>
 
-<%@include file="/20/commonJS.jsp"%>
-<script type="text/javascript" charset="UTF-8"  src='/20/axios.min.js?v=1.0'></script> 
-<script type="text/javascript" charset="UTF-8"  src='/20/petite-vue.iife.js'></script> 
-<script type="text/javascript" charset="UTF-8"  src='/20/jquery-1.6.1.min.js'></script> 
+<%@include file="/chat/20/commonJS.jsp"%>
+<script type="text/javascript" charset="UTF-8"  src='/chat/20/axios.min.js?v=1.0'></script> 
+<script type="text/javascript" charset="UTF-8"  src='/chat/20/petite-vue.iife.js'></script> 
+<script type="text/javascript" charset="UTF-8"  src='/chat/20/jquery-1.6.1.min.js'></script> 
 <script>
 	let srcalias	= `<%=srcalias%>`
 	<%@include file="chat.js"%>
