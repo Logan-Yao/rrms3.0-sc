@@ -101,8 +101,8 @@ function dt(s='') {
 
 	let userid 		= '<%=userid%>'
 	//userid = 'a@b.com'
-	let username	= '<%=getString(stmt, "select name from user where id='"+userid+"'")%>'
-	let company		= '<%=getString(stmt, "select japanese from vocabulary where id = 'company.name'")%>'
+	let username	= '<%=username%>'
+	let company		= '<%=company%>'
 	let BASEtags	= {failed: '障害', defect: '不具合', improve:'改善', newone: '新規要望'}
 	
 let filegear = {
