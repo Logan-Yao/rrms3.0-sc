@@ -11,11 +11,14 @@
 <c:if test="${empty whoami}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
 
 <%
-
 String srcalias = "toho=toho-titanium-cat\n数据库名=子域名";
 String appid = "rrms-admin";
 String appkey = "63c5cc2de4b1870b9f5bd75a8f14326e7fe4e673";
 String appcode = "6da16d8cb2e3387f9a3aec5345bddf57e8232150";
+
+String userid = "test1";
+String username = "Your Name";
+String company	= "test 111";
 %>
 
 
