@@ -231,3 +231,7 @@ let filegear = {
 						ci(files)
 						return	false
 					}
+
+	let whoami		= fetch('/chat/whoami.jsp')
+					.then(resp=>resp.json())
+					.then(res => res?.whoami)
