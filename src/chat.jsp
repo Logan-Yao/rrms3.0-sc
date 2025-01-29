@@ -1,20 +1,14 @@
-﻿﻿<%@page contentType="text/html;charset=utf-8"%>
-<%@include file="/20/hd.jsp"%>
-<%@include file="/20/pgstart.jsp"%>
-<%
-if( userid == null ) {
-	String oldurl=request.getRequestURI() +"?"+ request.getQueryString();
-	response.sendRedirect( "/20/sso.jsp?url=" + oldurl);
-	return;
-	}
-String id = request.getParameter("id");
-String today = getString(stmt,"select curdate()");
-String srcalias = getString(stmt,"select lcdata from hcsys where id='chatlist.src' ");
-String appid = getString(stmt,"select replace(loginid,'2','') from `user` where id='"+userid+"' ");
-String appkey = getString(stmt,"select password from `user` where id='"+userid+"' ");
-String appcode = getString(stmt,"select sha1(concat(curdate(),'rrms.sc','"+appid+"')) ");
-%>
+﻿<%@page contentType="text/html;charset=utf-8"%>
 
+<%@ taglib uri="http://java.sun.com/jsp/jstl/sql" prefix="sql"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
+
+<%@ include file="/sdsrest/inc/jdbx.jspf" %>
+<%@ include file="/sdsrest/inc/json.jspf" %>
+
+<c:if test="${empty whoami}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
 
 <head>
 <link rel="stylesheet" type="text/css" href="/20/pico.css">
@@ -893,6 +887,3 @@ String appcode = getString(stmt,"select sha1(concat(curdate(),'rrms.sc','"+appid
 	
 </script>
 
-
-<%@include file="/20/pgend.jsp"%>
-<%@include file="/20/funlib.jsp"%>
