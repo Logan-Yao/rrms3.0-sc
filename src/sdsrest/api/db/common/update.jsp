@@ -117,7 +117,7 @@
         <%-- get all column values except UPDATEBY which is set by program --%>
         <c:choose>
             <c:when test="${sp eq 'updated_by'}" >
-                <c:set target="${sqlParam}" property="${k}"  value="${ not empty userid ? userid : 'whoami?'}" /> />
+                <c:set target="${sqlParam}" property="${k}"  value="${ not empty userid ? userid : 'whoami?'}" />
             </c:when>        
             <c:when test="${jr.containsKey(k)}" >
                 <c:set target="${sqlParam}" property="${k}"  value="${[ jr.get(k) ]}" />
