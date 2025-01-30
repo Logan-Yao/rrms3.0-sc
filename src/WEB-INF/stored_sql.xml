@@ -22,13 +22,13 @@
 <sqlstatement>
 <![CDATA[
 UPDATE shared.chatlist
-set readBy = concat_ws('; ', readBy, :userid)
-where cid = :cid 
-AND if(replyID = '' , 1, replyID = :replyID)
-AND case when  left(SESSION_USER(), 5) = 'admin' and :src !='' and :src is not null
- then :src = src OR :src = src2
- else src = SUBSTRING_INDEX(SESSION_USER(), '@', 1) or src2 = SUBSTRING_INDEX(SESSION_USER(), '@', 1)
- end
+set "readBy" = concat_ws('; ', "readBy", :user_id_email)
+where cid = :cid::integer
+AND ("replyID" = '' OR "replyID" = :replyID)
+AND CASE
+        WHEN is_uuid(:src) and :organization_id = 'd403e6ab-3fd2-44d0-99c2-131c3b93084a' THEN organization_id::varchar = :src 
+        ELSE :organization_id::uuid = organization_id
+    END
 ;
 
 ]]>
@@ -42,12 +42,12 @@ AND case when  left(SESSION_USER(), 5) = 'admin' and :src !='' and :src is not n
 <name>根据 cid 追加 chat 回复</name><sqltype>INSERT</sqltype>
 <sqlstatement>
 <![CDATA[
-INSERT INTO shared.chat (cid, body, CreateBy, src)
- values(:cid, :body, :userid, 
-  case when left(SESSION_USER(), 5) = 'admin' and :src is not null and :src !=''
-  then :src
-  else SUBSTRING_INDEX(SESSION_USER(), '@', 1)
-  end
+INSERT INTO shared.chat (cid, body, created_by, organization_id)
+ values(:cid::integer, :body, :user_id_email,
+ CASE
+    WHEN :organization_id = 'd403e6ab-3fd2-44d0-99c2-131c3b93084a' THEN :src::uuid
+    ELSE :organization_id::uuid
+  END
  )
 ;
 ]]>
@@ -179,14 +179,17 @@ AND case when  left(SESSION_USER(), 5) = 'admin' and :src !='' and :src is not n
 <sqltype>INSERT</sqltype>
 <sqlstatement>
 <![CDATA[
-INSERT INTO shared.chatdraft(cid, createBy, body, src)
-VALUES(:cid, :userid, :body,
- if(left(user(),5) = 'admin'  , :src  , substring_index(user(),'@',1) )
- )
-ON DUPLICATE KEY 
-UPDATE body = :body, updateOn = NOW()
+INSERT INTO shared.chatdraft(cid, created_by, body, organization_id)
+VALUES(
+	:cid::integer, :user_id_email, :body,
+    CASE
+        WHEN :organization_id = 'd403e6ab-3fd2-44d0-99c2-131c3b93084a' THEN :src::uuid
+        ELSE :organization_id::uuid
+    END
+)
+ON CONFLICT ("cid", "organization_id", "created_by")
+DO UPDATE SET body = :body, updated_at = NOW()
 ;
-
 ]]>
 </sqlstatement>
 <comment>RRMS</comment>
@@ -201,7 +204,7 @@ UPDATE body = :body, updateOn = NOW()
 <![CDATA[
 SELECT *
 FROM shared.chatdraft
-WHERE created_by = :userid AND cid = :cid
+WHERE created_by = :user_id_email AND cid::text = :cid::text
 AND (
     CASE
         WHEN :organization_id::varchar = 'd403e6ab-3fd2-44d0-99c2-131c3b93084a' THEN organization_id::varchar = :src
@@ -223,8 +226,8 @@ AND (
 <sqltype>INSERT</sqltype>
 <sqlstatement>
 <![CDATA[
-INSERT INTO shared.chatfile (CreateBy, filename, size, base64, cid, rid, src)
-values (:userid, :filename, :size, :base64, :cid, :rid, 
+INSERT INTO shared.chatfile (created_by, filename, size, base64, cid, rid, src)
+values (:user_id_email, :filename, :size, :base64, :cid, :rid, 
  case when left(SESSION_USER(), 5)  = 'admin' AND :src !='' AND :src is not null
  then :src
  else SUBSTRING_INDEX(SESSION_USER(), '@', 1)
@@ -254,7 +257,7 @@ where id = :id
 <row>
 <id>chatlist-add4@chat</id>
 <name>RRMS 新建 chat 记录并获得 cid</name>
-<sqltype>INSERT</sqltype>
+<sqltype>SELECT</sqltype>
 <sqlstatement>
 <![CDATA[
 INSERT INTO shared.chatlist (
@@ -271,11 +274,12 @@ INSERT INTO shared.chatlist (
     cid
 )
 VALUES (
-  default, :title, :body, :tags, :basetag, :deadline, :userid, :organization_id, NOW(),
+  default, :title, :body, :tags, :basetag, :deadline::timestamp, :user_id_email, :organization_id, NOW(),
   NOW() + INTERVAL '7 day',
   (SELECT COALESCE(MAX(cid), 0) + 1 FROM shared.chatlist WHERE organization_id = :organization_id)
-);
+)
 RETURNING cid, organization_id, id as lid;
+
 ]]>
 </sqlstatement>
 <comment>RRMS</comment>
@@ -292,17 +296,17 @@ RETURNING cid, organization_id, id as lid;
 SELECT *
 FROM
 (
- SELECT l.*, c.body AS reply , c.createOn AS replyOn, c.CreateBy as replyBy
+ SELECT l.*, c.body AS reply , c.created_at AS "replyOn", c.created_by as "replyBy"
  from(
   select *
   from shared.chatlistV
   where if(:src = '',  1,  src = if(right(:src, 1) = 2, :src, concat(:src, '2')) )
  ) l
  LEFT JOIN shared.chatV c
- ON l.replyID = c.id
+ ON l."replyID" = c.id
 ) l2
 
-order by IFNULL(replyOn, createOn) desc
+order by IFNULL("replyOn", created_at) desc
 ;
 ]]>
 </sqlstatement>
@@ -319,38 +323,29 @@ order by IFNULL(replyOn, createOn) desc
 
 SELECT 
   cl.*, 
-  cf.files, 
-  cla.hc_prior, 
-  cla.hc_cmt
+  cf.files
 FROM (
-  SELECT *
+	SELECT
+	  "id", "src", "cid", "title", "body", "readBy", "deadline", "schedule", "state", "complete", "tags", "tagshc", "basetag", "isdev", "fee",
+	  "links", "src2", "replyID", "isdisplay", "created_by", "created_at", "updated_by", "updated_at", "organization_id",
+	  CASE WHEN :organization_id::text = organization_id::text THEN "hc_prior"  ELSE NULL END AS "hc_prior",
+	  CASE WHEN :organization_id::text = organization_id::text THEN "hc_cmt"  ELSE NULL END AS "hc_cmt"
   FROM shared.chatlist
-  WHERE cid = :cid
-  AND :organization_id = organization_id
+  WHERE cid::text = :cid::text
+  AND :organization_id::text = organization_id::text
 ) cl
 
 LEFT JOIN (
   SELECT 
-    src, 
-    json_agg(json_build_object('filename', filename, 'rid', rid, 'id', id, 'size', size)) AS files
+    organization_id, 
+    json_agg( json_build_object('filename', filename, 'rid', rid, 'id', id, 'size', size) ) AS files
   FROM shared.chatfile
   WHERE rid = 0
-  AND cid = :cid
-  AND :organization_id = organization_id
-  GROUP BY src
+  AND cid::text = :cid::text
+  AND :organization_id::text = organization_id::text
+  GROUP BY organization_id
 ) cf
 ON cf.organization_id = cl.organization_id
-
-LEFT JOIN (
-  SELECT 
-    hc_prior, 
-    hc_cmt, 
-    id
-  FROM shared.chatlist
-  WHERE :organization_id::varchar = 'd403e6ab-3fd2-44d0-99c2-131c3b93084a'
-  AND cid = :cid
-) cla
-ON cl.id = cla.id;
 
 ]]>
 </sqlstatement>
@@ -372,31 +367,35 @@ SET @cid = '2';
 SET @src = 'shared';
 */
 
-SELECT c.*, f.files
-FROM shared.chatV c
-JOIN shared.chatlistV cl
-ON c.cid = cl.cid
-AND (c.src = cl.src OR c.src = cl.src2)
-AND c.cid = :cid
-AND case when   left(SESSION_USER(), 5) = 'admin'  AND :src !='' AND :src is not null
- then :src = cl.src OR :src = cl.src2
- else cl.src = SUBSTRING_INDEX(SESSION_USER(), '@', 1) or cl.src2 = SUBSTRING_INDEX(SESSION_USER(), '@', 1)
- end
-left join (
- select cid, rid, src, 
-  json_arrayagg(json_object('filename', filename, 'rid', rid, 'id', id, 'size', size)) AS files
- from shared.chatfileV
- where case when  left(SESSION_USER(), 5) = 'admin' AND :src !='' AND :src is not null
-  then src = :src  or src = concat(:src , 2) or src = left(:src, length(:src) - 1)
-  ELSE src = SUBSTRING_INDEX(SESSION_USER(), '@', 1)
-  END
- group by src, cid, rid
-) f
-on c.cid = f.cid 
-and c.id = f.rid
-and c.src = f.src
+SELECT
+	c.*,
+	f.files
+FROM shared.chat c
 
-order by c.createOn desc
+JOIN shared.chatlist cl
+ON c.cid = cl.cid
+AND c.organization_id = cl.organization_id
+AND c.cid::text = :cid::text
+AND CASE
+		WHEN :organization_id::varchar = 'd403e6ab-3fd2-44d0-99c2-131c3b93084a' THEN cl.organization_id::varchar = :src
+		ELSE TRUE
+    END
+
+LEFT JOIN (
+    SELECT cid, rid, organization_id, 
+    JSON_AGG( JSON_BUILD_OBJECT('filename', filename, 'rid', rid, 'id', id, 'size', size) ) AS files
+    FROM shared.chatfile
+    WHERE CASE
+			WHEN :organization_id::varchar = 'd403e6ab-3fd2-44d0-99c2-131c3b93084a' THEN organization_id::varchar = :src
+			ELSE TRUE
+		END
+    GROUP BY organization_id, cid, rid
+) f
+ON c.cid = f.cid
+AND c.id = f.rid
+AND c.organization_id = f.organization_id
+
+ORDER BY c.created_at DESC
 ;
 ]]>
 </sqlstatement>
@@ -430,9 +429,9 @@ and company != ''
 <sqlstatement>
 <![CDATA[
 insert ignore into GitLog
-( id, date, VFrom, VTo, CreateBy, CreateOn)
+( id, date, VFrom, VTo, created_by, created_at)
 values
-(unix_timestamp(now()),curdate(), :oldbuildid, :newbuildid, :userid, now())
+(unix_timestamp(now()),curdate(), :oldbuildid, :newbuildid, :user_id_email, now())
 
 ]]>
 </sqlstatement>
@@ -484,7 +483,7 @@ from `GitLog`  a
 inner join dc.`GitVersion` b on a.VTo = b.buildId
 left join (select * from `hcsys` where id='table_schema') c on b.publicUser like concat('%',c.name,'%')
 where b.publicUser is null or c.id is not null
-order by a.CreateOn desc limit 1
+order by a.created_at desc limit 1
 ]]>
 </sqlstatement>
 <comment>null</comment>
@@ -504,7 +503,7 @@ inner join (
   left join (select * from `hcsys` where id='table_schema') b on a.publicUser like concat('%',b.name,'%')
   where a.publicUser is null or b.id is not null
 ) b on a.VTo = b.buildId and (a.Vprod is not null and a.Vprod!='')
-order by a.UpdateOn desc limit 1
+order by a.updated_at desc limit 1
 ]]>
 </sqlstatement>
 <comment>null</comment>
@@ -524,7 +523,7 @@ inner join (
   left join (select * from `hcsys` where id='table_schema') b on a.publicUser like concat('%',b.name,'%')
   where a.publicUser is null or b.id is not null
 ) b on a.VTo = b.buildId and (a.Vprod is not null and a.Vprod!='')
-order by a.UpdateOn desc limit 1
+order by a.updated_at desc limit 1
 ]]>
 </sqlstatement>
 <comment>null</comment>
@@ -537,7 +536,7 @@ order by a.UpdateOn desc limit 1
 <sqltype>update</sqltype>
 <sqlstatement>
 <![CDATA[
-update GitLog set Vprod = :newbuildid , updateby = :userid , updateon = now()
+update GitLog set Vprod = :newbuildid , updated_by = :user_id_email , updated_at = now()
 where id = :id
 
 ]]>
