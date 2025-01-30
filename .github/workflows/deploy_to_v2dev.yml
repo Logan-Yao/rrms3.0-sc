@@ -26,7 +26,7 @@ jobs:
           rm   -f ./war/chat.war
           source ./misc/make_changelog_jsp.sh > ./src/changelog.jsp
           cd ./src
-          xmllint -noout stored_sql.xml
+          xmllint -noout WEB-INF/stored_sql.xml
           jar -cf ../war/chat.war *    &&    sleep 2
           cd $GITHUB_WORKSPACE
           source ~/v2dev.env

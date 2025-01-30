@@ -46,7 +46,7 @@ class Stored_SQL_XML
         javax.servlet.ServletContext  application = this.pageContext.getServletContext();
 
         String rootPath = Paths.get( application.getRealPath( "/" ) ).toString();
-        String xmlPath  = Paths.get( rootPath, "stored_sql.xml" ).toString();
+        String xmlPath  = Paths.get( rootPath, "WEB-INF", "stored_sql.xml" ).toString();
 
         this.pageContext.setAttribute("contextPath", request.getContextPath() );
         this.pageContext.setAttribute("rootPath", rootPath); 
