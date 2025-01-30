@@ -11,6 +11,8 @@
 <%-- 如有错误，捕获到e中 --%>
 <c:catch var="e">
     <%
+        pageContext.setAttribute( "userid" , request.getRemoteUser() );
+
         if ( null==pageContext.getAttribute("payloadJson", PageContext.REQUEST_SCOPE) ) {
             json.getBodyRawJson("payloadText", "payloadJson" );
         }
@@ -33,6 +35,7 @@
         pageContext.setAttribute( "castSuffix", castSuffix );
 
         Jdbx jdbx = new Jdbx(pageContext); 
+
     %>
 
 
@@ -114,7 +117,7 @@
         <%-- get all column values except UPDATEBY which is set by program --%>
         <c:choose>
             <c:when test="${sp eq 'updated_by'}" >
-                <c:set target="${sqlParam}" property="${k}"  value="${whoami.user_id}" />
+                <c:set target="${sqlParam}" property="${k}"  value="${ not empty userid ? userid : 'whoami?'}" /> />
             </c:when>        
             <c:when test="${jr.containsKey(k)}" >
                 <c:set target="${sqlParam}" property="${k}"  value="${[ jr.get(k) ]}" />
