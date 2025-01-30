@@ -81,7 +81,7 @@ class Jdbx {
 		}
 
         if ( null==dbResourceName || 0==dbResourceName.length() ){
-            throw new NullPointerException("Rescource name is empty.");
+            throw new NullPointerException("Resource name is empty.");
         }
 
 		// System.out.println("dbResourceName=" + this.dbResourceName );
@@ -281,10 +281,12 @@ class Jdbx {
 		this.pageContext = pageContext; 
 	}
 
+/*
 	Jdbx( PageContext pageContext, String dbResourceName ){
 		this.dbResourceName= ( (null!=dbResourceName && !dbResourceName.isEmpty() && !dbResourceName.startsWith("jdbc/")) ? dbResourceName="jdbc/"+dbResourceName : dbResourceName);
 		this.pageContext = pageContext;
 	}
+*/
 
 	public boolean bHoldConn = false;
 

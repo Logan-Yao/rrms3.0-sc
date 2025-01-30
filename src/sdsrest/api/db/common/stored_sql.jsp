@@ -18,14 +18,10 @@
 
     Json json = new Json(pageContext);
 
-    Jdbx jdbx = null;
-    String SQL_ID = request.getParameter("SQL_ID");
-    if (null != SQL_ID && SQL_ID.endsWith("@chat")) {
-        jdbx=new Jdbx(pageContext, "chat");
-    }else{
-        jdbx=new Jdbx(pageContext);
-    }
+    Jdbx jdbx = new Jdbx(pageContext);
     jdbx.bHoldConn = true;
+
+    String SQL_ID = request.getParameter("SQL_ID");
 
     Map<String, Object> sqlParam = new LinkedHashMap<>();
     pageContext.setAttribute( "sqlParam", sqlParam );
