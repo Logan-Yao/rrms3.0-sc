@@ -11,7 +11,6 @@
 <%-- 如有错误，捕获到e中 --%>
 <c:catch var="e">
     <%
-        pageContext.setAttribute( "userid" , request.getRemoteUser() );
 
         if ( null==pageContext.getAttribute("payloadJson", PageContext.REQUEST_SCOPE) ) {
             json.getBodyRawJson("payloadText", "payloadJson" );
