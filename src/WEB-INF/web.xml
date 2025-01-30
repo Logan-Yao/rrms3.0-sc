@@ -49,12 +49,12 @@
 
     <context-param>
         <param-name>output-debug-info-in-json</param-name>
-        <param-value>false</param-value>
+        <param-value>true</param-value>
     </context-param>
 
     <context-param>
         <param-name>output-null-in-json</param-name>
-        <param-value>false</param-value>
+        <param-value>true</param-value>
     </context-param>
   	
     <context-param>
