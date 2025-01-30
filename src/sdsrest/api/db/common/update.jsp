@@ -44,8 +44,10 @@
         SELECT  c.column_name, c.data_type,  pk.primary_key,
         CASE
             WHEN c.COLUMN_NAME ='organization_id' AND c.data_type = 'uuid'               THEN 'organization_id'
-            WHEN c.COLUMN_NAME ='created_by'                    THEN 'created_by'
-            WHEN c.COLUMN_NAME ='updated_by'                    THEN 'updated_by'
+            WHEN c.COLUMN_NAME ='created_by'      AND c.data_type = 'uuid'               THEN 'created_by'
+            WHEN c.COLUMN_NAME ='updated_by'      AND c.data_type = 'uuid'               THEN 'updated_by'
+            WHEN c.COLUMN_NAME ='created_by'      AND c.data_type!= 'uuid'               THEN 'created_by_email'
+            WHEN c.COLUMN_NAME ='updated_by'      AND c.data_type!= 'uuid'               THEN 'updated_by_email'            
             WHEN c.COLUMN_NAME ='created_at'      AND c.data_type like 'timestamp%'      THEN 'created_at'
             WHEN c.COLUMN_NAME ='updated_at'      AND c.data_type like 'timestamp%'      THEN 'updated_at'
         END SPECIAL_COLUMN
@@ -98,15 +100,21 @@
                 <c:set target="${priColumns}" property="${k}"  value="${k}" />
             </c:when>
             <c:when test="${sp eq 'created_at'}" >
-				<%--  Non-Updateable --%>
+				<%--  Non-Updatable --%>
             </c:when>
             <c:when test="${sp eq 'created_by'}" >
-				<%--  Non-Updateable --%>
+				<%--  Non-Updatable --%>
             </c:when>            
+            <c:when test="${sp eq 'created_by_email'}" >
+				<%--  Non-Updatable --%>
+            </c:when>
             <c:when test="${sp eq 'updated_at'}" >
                 <c:set var="UPDATED_AT_COLUMN" value="${k}" />
             </c:when>
             <c:when test="${sp eq 'updated_by'}" >
+                <c:set target="${updColumns}" property="${k}"  value="${k}" />
+            </c:when>
+            <c:when test="${sp eq 'updated_by_email'}" >
                 <c:set target="${updColumns}" property="${k}"  value="${k}" />
             </c:when>
             <c:when test="${jr.containsKey(k)}" >
@@ -114,14 +122,17 @@
             </c:when>
         </c:choose>
 
-        <%-- get all column values except UPDATEBY which is set by program --%>
+        <%-- get all column values except "updated_by" which is set by program --%>
         <c:choose>
-            <c:when test="${sp eq 'updated_by'}" >
-                <c:set target="${sqlParam}" property="${k}"  value="${whoami.user_id}" />
-            </c:when>        
             <c:when test="${jr.containsKey(k)}" >
                 <c:set target="${sqlParam}" property="${k}"  value="${[ jr.get(k) ]}" />
+            </c:when>            
+            <c:when test="${sp eq 'updated_by'}" >
+                <c:set target="${sqlParam}" property="${k}"  value="${whoami.user_id}" />
             </c:when>
+            <c:when test="${sp eq 'updated_by_email'}" >
+                <c:set target="${sqlParam}" property="${k}"  value="${whoami.email}" />
+            </c:when>                
         </c:choose>
 
     </c:forEach>    

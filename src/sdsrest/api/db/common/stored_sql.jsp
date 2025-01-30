@@ -66,45 +66,9 @@
         <c:set target="${sqlParam}" property="${p.key}"    value="${[ p.value ]}" />
     </c:forEach>
     <c:set target="${sqlParam}" property="user_id"          value="${whoami.user_id}" />
+    <c:set target="${sqlParam}" property="user_id_email"    value="${whoami.email}" />
     <c:set target="${sqlParam}" property="organization_id"  value="${whoami.organization_id}" />
 
-    <%
-        String sql = (String)pageContext.getAttribute("sql");
-        if ( sql.toLowerCase().contains("sds.rrms_encrypt") ||
-             sql.toLowerCase().contains("sds.rrms_decrypt") ){
-
-            String sql_0 = "SET block_encryption_mode=:block_encryption_mode, @rrms_aeskey=unhex(:rrms_aeskey_hex), @rrms_initvector=unhex(:rrms_initvector_hex)";
-            pageContext.setAttribute( "sql_0", sql_0 );
-
-            Map<String, Object> sqlParam_0 = new LinkedHashMap<>();
-            pageContext.setAttribute( "sqlParam_0", sqlParam_0 );                
-
-            String k, v;
-            k = "block_encryption_mode";
-            v = (String)application.getInitParameter(k);
-            if (null==v || v.isEmpty()){
-                throw new RuntimeException( "InitParameter not defined. Parameter Name: " + k );
-            }else{
-                sqlParam_0.put( k, v );
-            }
-
-            k = "rrms_aeskey_hex";
-            v = (String)application.getInitParameter(k);
-            if (null==v || v.isEmpty()){
-                throw new RuntimeException( "InitParameter not defined. Parameter Name: " + k );
-            }else{
-                sqlParam_0.put( k, v );
-            }
-
-            k = "rrms_initvector_hex";
-            v = (String)application.getInitParameter(k);
-            if (null==v || v.isEmpty()){
-                throw new RuntimeException( "InitParameter not defined. Parameter Name: " + k );
-            }else{
-                sqlParam_0.put( k, v );
-            }
-        }
-    %>
     <c:if test="${not empty sql_0}">
         <%  jdbx.executeUpdate( "${sql_0}", "${sqlParam_0}", "rowCount" ); %>
     </c:if>
