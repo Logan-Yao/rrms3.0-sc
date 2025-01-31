@@ -131,7 +131,7 @@
 							let {bcc, MsgJ, Name}	= rows[0]
 							let {src, cid}	= bus.chat
 							src			= (src || '').endsWith('2') ? src.slice(0, -1) : src
-							let href	= "https://" + srcshow(src) + '.hcrrms.com/chat/chat.jsp?cid=' + cid
+							let href	= 'https://v2dev.hcrrms.com' + location.href.split(location.host)[1]
 							MsgJ		= (MsgJ || '').replace(/\r\n/g, '\n')
 										.replace(/\n/g, '<br/>')
 										.replace('%SCID%', rowidstr(bus.chat))
@@ -209,7 +209,7 @@
 										bcc			,
 										subject		,
 										htmlbody	: body,
-										"from"		:"support@honeycomb-tr.com",
+										"from"		:"support@hcrrms.com",
 									}
 						
 						axios.post('/chat/sdsrest/pub/email/send.jsp', json, {headers:{'Content-Type': 'application/json'}})
