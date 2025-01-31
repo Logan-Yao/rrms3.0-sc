@@ -212,7 +212,7 @@
 										"from"		:"support@honeycomb-tr.com",
 									}
 						
-						axios.post('/sdsrest/pub/email/send.jsp', json, {headers:{'Content-Type': 'application/json'}})
+						axios.post('/chat/sdsrest/pub/email/send.jsp', json, {headers:{'Content-Type': 'application/json'}})
 						.then(res => {
 							ci(res)
 							if(!res.data.success)	return Promise.reject(res.data)
@@ -223,7 +223,7 @@
 										body		: '[[mail-log]] 更新のお知らせメール：' 
 													+ name + '様('+ to + ') に送信済み。',
 									}
-							netins('chat-reply@chat', tar)
+							net('i/chat-reply@chat', tar)
 							.then(rid => {
 								tar.rid			= rid
 								tar.CreateBy	= userid

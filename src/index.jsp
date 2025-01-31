@@ -10,29 +10,36 @@
 
 <c:if test="${empty whoami}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
 
-<%--
-<%@include file="/20/hd.jsp"%>
---%>
-<%@include file="/20/pgstart.jsp"%>
 <%
-String ALLRight = getString(stmt, "select sdata from `system` where id='Office.AllRight'");
-String SCRight = getAccessRight(stmt, "system", userid );
-String office = getString(stmt, "select officeId from `user` where id='"+userid+"'");
-if(!ALLRight.contains(office) && !"".equals(ALLRight)) 
-  throw new Exception ("管理者しかアクセス権限がありません" );
-else if (!"R".equals(SCRight))
-  throw new Exception ("管理者しかアクセス権限がありません" );
-String id = request.getParameter("id");
-String today = getString(stmt,"select curdate()");
-String srcstr = getString(stmt,"select sdata from hcsys where id='chatlist.src' ");
-String srcalias = getString(stmt,"select lcdata from hcsys where id='chatlist.src' ");
+  request.setCharacterEncoding("utf-8");
+
+  String language = (String)session.getAttribute( "language" );
+  if( language== null || "".equals(language.trim())){
+    language="japanese";
+    session.setAttribute("language", language);
+  }
+
+  Map<String,Object> whoami = (Map<String,Object>)pageContext.getAttribute("whoami", PageContext.SESSION_SCOPE);
+  String userid = (String)whoami.get("email").toString();
+  String orgid = (String)whoami.get("organization_id").toString();
+	boolean isHC = userid.toLowerCase().endsWith("@honeycomb-tr.com");
+
+	String srcstr = isHC ? "ceb5ef93-7c24-4694-bcc4-fa9a1c068951|d403e6ab-3fd2-44d0-99c2-131c3b93084a" : "";
+	String srcalias		= isHC ?	"ceb5ef93-7c24-4694-bcc4-fa9a1c068951=検証用アカウント\nd403e6ab-3fd2-44d0-99c2-131c3b93084a=admin\n组织ID = 简称" : orgid + "=me";
+	
+	String username = "Your Name";
+	String company	= "test 111";
+
+	String appid		= isHC ?	"rrms-admin"  : "not available";
+	String appkey		= isHC ? 	"63c5cc2de4b1870b9f5bd75a8f14326e7fe4e673" : "not available";
+	String appcode		= isHC ? 	"6da16d8cb2e3387f9a3aec5345bddf57e8232150" : "not available";
 %>
 
 <head>
-<link rel="stylesheet" type="text/css" href="/20/pico.css">
-<link rel="stylesheet" type="text/css" href="/20/icon.css?v=09">
+<link rel="stylesheet" type="text/css" href="/chat/20/pico.css">
+<link rel="stylesheet" type="text/css" href="/chat/20/icon.css?v=09">
 
-<script src="/20/common.js" type="text/javascript"></script>
+<script src="/chat/20/common.js" type="text/javascript"></script>
 <title>RRMSサポートセンター</title>
 <style>
 	body * {
@@ -376,8 +383,8 @@ String srcalias = getString(stmt,"select lcdata from hcsys where id='chatlist.sr
 </body>
 
 <%@include file="/20/commonJS.jsp"%>
-<script type="text/javascript" charset="UTF-8"  src='/20/axios.min.js?v=1.0'></script> 
-<script type="text/javascript" charset="UTF-8"  src='/20/petite-vue.iife.js'></script> 
+<script type="text/javascript" charset="UTF-8"  src='/chat/20/axios.min.js?v=1.0'></script> 
+<script type="text/javascript" charset="UTF-8"  src='/chat/20/petite-vue.iife.js'></script> 
 <script>
 	let srcalias	= `<%=srcalias%>`
 	<%@include file="chat.js"%>
@@ -457,6 +464,3 @@ String srcalias = getString(stmt,"select lcdata from hcsys where id='chatlist.sr
 	listload(srcget())
 </script>
 
-
-<%@include file="/20/pgend.jsp"%>
-<%@include file="/20/funlib.jsp"%>

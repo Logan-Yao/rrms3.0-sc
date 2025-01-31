@@ -21,13 +21,15 @@
 
   Map<String,Object> whoami = (Map<String,Object>)pageContext.getAttribute("whoami", PageContext.SESSION_SCOPE);
   String userid = (String)whoami.get("email").toString();
-String username = "Your Name";
-String company	= "test 111";
+  String orgid = (String)whoami.get("organization_id").toString();
+	boolean isHC = userid.toLowerCase().endsWith("@honeycomb-tr.com");
+	String username = "Your Name";
+	String company	= "test 111";
 
-String srcalias = "toho=toho-titanium-cat\n数据库名=子域名";
-String appid = "rrms-admin";
-String appkey = "63c5cc2de4b1870b9f5bd75a8f14326e7fe4e673";
-String appcode = "6da16d8cb2e3387f9a3aec5345bddf57e8232150";
+	String srcalias		= isHC ?	"ceb5ef93-7c24-4694-bcc4-fa9a1c068951=検証用アカウント\nd403e6ab-3fd2-44d0-99c2-131c3b93084a=admin\n组织ID = 简称" : "me";
+	String appid		= isHC ?	"rrms-admin"  : "not available";
+	String appkey		= isHC ? 	"63c5cc2de4b1870b9f5bd75a8f14326e7fe4e673" : "not available";
+	String appcode		= isHC ? 	"6da16d8cb2e3387f9a3aec5345bddf57e8232150" : "not available";
 
 %>
 
@@ -209,7 +211,7 @@ String appcode = "6da16d8cb2e3387f9a3aec5345bddf57e8232150";
 			<div class="status">
 				<a href="./" target="_blank">RRMSサポートセンター</a> 》
 				<span style="border-radius: 4px; border:solid 1px #999; padding: 2px 10px; ">
-					<span @click="navigator.clipboard.writeText(rowidstr(bus.chat));">
+					<span @click="clippaste(rowidstr(bus.chat));">
 						{{rowidstr(bus.chat)}}
 					</span>
 				</span>
@@ -237,13 +239,13 @@ String appcode = "6da16d8cb2e3387f9a3aec5345bddf57e8232150";
 			<div class="status">
 				<a href="./" target="_blank">RRMSサポートセンター</a> 》
 				<span style="border-radius: 4px; border:solid 1px #999; padding: 2px 10px; ">
-					<span v-if="!location.hostname.includes(bus.chat.src)" @click="navigator.clipboard.writeText(rowidstr(bus.chat));">
+					<span v-if="!location.hostname.includes(bus.chat.src)" @click="clippaste(rowidstr(bus.chat));">
 						{{rowidstr(bus.chat)}}
 					</span>
 					<span v-else>{{(bus.chat.cid+ '').padStart(3, '0')}}</span>
 				</span>
 				
-				<span> &nbsp; {{timefix(bus.chat.CreateOn)}}&nbsp; に作成</span>
+				<span> &nbsp; {{timefix(bus.chat.created_at)}}&nbsp; に作成</span>
 				(<b>{{userchk(bus.chat)}}</b>)
 			</div>
 			<div class="grid3">
@@ -392,7 +394,7 @@ String appcode = "6da16d8cb2e3387f9a3aec5345bddf57e8232150";
 						<div class="w-100">追加開発：</div>
 						<div>
 							<label class="brick">
-								<input type=checkbox :checked="!!bus.chat.isdev" @change="bus.chat.isdev = !bus.chat.isdev;  chatupdate()">
+								<input type=checkbox :checked="!!bus.chat.isdev" @change="bus.chat.isdev = !bus.chat.isdev *1;  chatupdate()">
 								{{ bus.chat.isdev ? '要' : '否'}}
 							</label>
 							<span>
@@ -463,15 +465,15 @@ String appcode = "6da16d8cb2e3387f9a3aec5345bddf57e8232150";
 	<div class="replylist">
 		<div v-for="(row, rid) in bus.list">
 			<div v-if="row.body.startsWith('[[mail-log]]') && bus.maillogShow" class="log bg-eee">
-				{{row.body}} on {{timefix(row.CreateOn)}}
+				{{row.body}} on {{timefix(row.created_at)}}
 			</div>
 			<div v-else class="grid3">
-				<div :class="char0get(row.CreateBy) ? 'avatar': 'avatar favicon'">{{row.CreateBy.at(0).toUpperCase()}}</div>
+				<div :class="char0get(row.created_by) ? 'avatar': 'avatar favicon'">{{row.created_by.at(0).toUpperCase()}}</div>
 				<div class="item">
 					<div class="status grid3">
 						<b>{{userchk(row)}}</b> 
-						<span style="color: #999;" @click="navigator.clipboard.writeText(rowidstr(bus.chat) + '/' + timefix(row.CreateOn))">
-							&nbsp;  {{timefix(row.CreateOn)}}
+						<span style="color: #999;" @click="clippaste(rowidstr(bus.chat) + '/' + timefix(row.created_at))">
+							&nbsp;  {{timefix(row.created_at)}}
 						</span>
 						<div v-if="isHC()">
 							<select v-model="row.sr" style="margin: 0;
@@ -536,7 +538,7 @@ String appcode = "6da16d8cb2e3387f9a3aec5345bddf57e8232150";
 									body		: '', 
 									deadline	: null, 
 									schedule	: dt(dt().ts + 1000*3600*24 * 7).ymd, // デフォルトで、起票日の1週間後
-									CreateBy 	: '', 
+									created_by 	: '', 
 									tags		: '',
 									tagshc		: '',
 									basetag		: BASEtags.newone, 
@@ -642,12 +644,12 @@ String appcode = "6da16d8cb2e3387f9a3aec5345bddf57e8232150";
 										cid			: bus.chat.cid,
 										src			: bus.chat.src,
 										body		: bus.body,
-										CreateBy	: userid,
-										CreateOn	: dt().datetime,
+										created_by	: userid,
+										created_at	: dt().datetime,
 									}
 						let files	= bus.files.concat(bus.pastefiles)
-						
-						netins('chat-reply@chat', tar)
+
+						net('i/chat-reply@chat', tar)
 									.then(rid => {
 										if(rid == 0)	return Promise.reject(alert('コメント追加失敗しました。'))
 										
@@ -689,7 +691,7 @@ String appcode = "6da16d8cb2e3387f9a3aec5345bddf57e8232150";
 						return		Promise.all(arr)
 									.then(files => {
 										let upload	= (done, file) => done
-													.then(() => netins('chatfile-add@chat', file)
+													.then(() => net('i/chatfile-add@chat', file)
 														.then(id => ids.push(id))
 													)
 										return		files.reduce(upload, Promise.resolve())
@@ -702,7 +704,7 @@ String appcode = "6da16d8cb2e3387f9a3aec5345bddf57e8232150";
 					}
 	
 	let userchk		= row	=> {
-						let	str		= row.CreateBy || ''
+						let	str		= row.created_by || ''
 						return		(str + '').split('@')[0]
 					}
 	
@@ -773,7 +775,7 @@ String appcode = "6da16d8cb2e3387f9a3aec5345bddf57e8232150";
 	let urlchk		= () => {
 						let {chat}	= bus
 						let host	= location.hostname == 'localhost' ? 'admin2' : location.hostname.split('.')[0]
-						chat.src	= chat.src || qvar().src || host
+						chat.src	= orgid
 						let cid		= chat.cid = chat.cid || qvar().cid || 'new'
 						document.title	= 'RRMSサポート #' + cid
 						
@@ -786,8 +788,8 @@ String appcode = "6da16d8cb2e3387f9a3aec5345bddf57e8232150";
 	
 	let draftload	= () => {
 						let {cid, src} = bus.chat
-						return	net('//chatdraft.cid@chat', {cid, src})
-								.then(rows => {
+						let netres	= !cid || cid == 'new' ? Promise.resolve([]) : net('//chatdraft.cid@chat', {cid, src})
+						return	netres.then(rows => {
 									if(rows.length != 1)	return
 									
 									bus.body = bus.bodyold = rows[0].body || ''
@@ -805,13 +807,14 @@ String appcode = "6da16d8cb2e3387f9a3aec5345bddf57e8232150";
 						
 						return	net('//chatdraft-add@chat', {cid, src, body})
 								.then(() => bus.bodyold	= body)
+								.catch(err => ci(err))
 					}
 	
 	let notread		= () => { // 已读未读，只有在 chat 载入完成后才有效。
-						let {replyID, readBy, CreateBy} = bus.chat
-						let {CreateBy: replyBy}	= bus.list.find(row => row.id == replyID) || {}
-						let pass	= [readBy, replyBy || CreateBy].join().includes(userid)
-						return		CreateBy && !pass
+						let {replyID, readBy, created_by} = bus.chat
+						let {created_by: replyBy}	= bus.list.find(row => row.id == replyID) || {}
+						let pass	= [readBy, replyBy || created_by].join().includes(userid)
+						return		created_by && !pass
 					}
 	
 	let readchg		= () => {

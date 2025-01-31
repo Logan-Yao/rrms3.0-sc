@@ -100,7 +100,7 @@ function dt(s='') {
 					}
 
 	let userid 		= '<%=userid%>'
-	//userid = 'a@b.com'
+	let orgid 		= '<%=orgid%>'
 	let username	= '<%=username%>'
 	let company		= '<%=company%>'
 	let BASEtags	= {failed: '障害', defect: '不具合', improve:'改善', newone: '新規要望'}
@@ -151,21 +151,6 @@ let filegear = {
 					URL.revokeObjectURL(link.href); // 尽快回收空闲内存
 				},
 	}
-	
-	// 新的 net 方法，获取 insert 的 id
-	let netins	= (sid, json) => axios
-				.post('/sdsrest/pub/db/stored_sql.jsp?SQL_ID=' + sid, json,  {headers:{'Content-Type': 'application/json'}})
-				.then(
-					({data}) =>  {
-						if(!data.success) return Promise.reject({sql: data.errorMessage})
-						return	data.LAST_INSERT_ID
-					}, err => {
-						let status			= err.response.status
-						if(status>500) 		alert('server err! contact IT NOW!')
-						else if(status>400)	alert('please login!')
-						return				Promise.reject(err.response)
-					}
-				)
 
 	let s2arr		= str => (str || '')
 					.replaceAll('　', ' ').split(' ')
@@ -191,6 +176,11 @@ let filegear = {
 						return		s2arr(str)
 									.map(key2url).join('')
 					}
+
+	let clippaste	= str => {
+						if(navigator.clipboard)	navigator.clipboard.writeText(res)
+						else ci('剪切板粘贴失败！\nnavigator.clipboard 对象只有在 HTTPS 环境下或本地开发环境（如 localhost）下才可用。')
+					}
 	
 	let contentcopy	= (uid) => {
 						let ch		= '\n'
@@ -200,16 +190,15 @@ let filegear = {
 										bus.chat.body,
 									]
 									.join(ch)
-						navigator.clipboard.writeText(res)
+						clippaste(str)
 						setTimeout(() => window.open(bus.urls[uid], "_blank"), 0)
 					}
 	
-	let isHC		= () => ['localhost', 'admin']
-					.some(str => location.hostname.startsWith(str))
+	let isHC		= () => <%=isHC%>
 
 	
 	let srcshow		= src => {
-						if(!isHC())	return location.host.split('.')[0]
+						if(!isHC())	return "未明"
 						
 						let arr = (srcalias|| '').split('\n')
 								.filter(e => e.trim())
@@ -221,7 +210,7 @@ let filegear = {
 					
 	let rowidstr	= row =>{
 						let {src, cid} = row
-						src		= (src || '').endsWith('2') ? src.slice(0, -1) : src
+						//src		= (src || '').endsWith('2') ? src.slice(0, -1) : src
 						
 						cid		= +cid > 99 ? cid : ('00' + cid).slice(-3)
 						return	'#' + srcshow(src) + '-' + cid
@@ -232,6 +221,7 @@ let filegear = {
 						return	false
 					}
 
-	let whoami		= fetch('/chat/whoami.jsp')
+	let whoami		= () => fetch('/chat/whoami.jsp')
 					.then(resp=>resp.json())
 					.then(res => res?.whoami)
+	let rx			= () => fetch('/chat/reload_stored_sql.jsp').then(resp=>resp.json()).then(res => ci(res, 'reloaded.'))

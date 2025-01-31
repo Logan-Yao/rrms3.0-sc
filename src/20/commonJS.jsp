@@ -15,13 +15,15 @@ let net         = (key, para=0)     =>{
     let headset = {headers:{'Content-Type': 'application/json'}}
 
     return        axios.post(sdata.uri, sdata.json, headset)
-                .then(r=>{
-                    if(!r.data.success) return Promise.reject({sql: r.data.errorMessage})
-                    let data            = isins				? data.LAST_INSERT_ID
-                    					: r.data.rs			? r.data.rs.rows 
-                                        : r.data.rowCount
-
-                    return                Promise.resolve(data)
+                .then(resp => {
+                    if(!resp.data.success) return Promise.reject({sql: resp.data.error})
+                    if(isins)		return resp.data?.data?.[0]?.id
+                    
+                    let data		= resp.data.data
+                    if(!data)		return resp.data.LAST_INSERT_ID || resp.data.rowCount
+                    
+                    data.forEach(row => row.src = row.organization_id)
+                    return               data
                 },err=>{
                     let status            = err.response.status
                     if(status>500)        alert('RRMSをご利用の各事業者様'+
