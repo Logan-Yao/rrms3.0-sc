@@ -1,4 +1,4 @@
-﻿<%@page contentType="text/html;charset=utf-8"%>
+<%@page contentType="text/html;charset=utf-8"%>
 
 <%@ taglib uri="http://java.sun.com/jsp/jstl/sql" prefix="sql"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
@@ -22,13 +22,13 @@
   Map<String,Object> whoami = (Map<String,Object>)pageContext.getAttribute("whoami", PageContext.SESSION_SCOPE);
   String userid = (String)whoami.get("email").toString();
   String orgid = (String)whoami.get("organization_id").toString();
-	boolean isHC = userid.toLowerCase().endsWith("@honeycomb-tr.com");
+	boolean isHC = (boolean)whoami.get("isHC");
 
 	String srcstr = isHC ? "ceb5ef93-7c24-4694-bcc4-fa9a1c068951|d403e6ab-3fd2-44d0-99c2-131c3b93084a" : "";
 	String srcalias		= isHC ?	"ceb5ef93-7c24-4694-bcc4-fa9a1c068951=検証用アカウント\nd403e6ab-3fd2-44d0-99c2-131c3b93084a=admin\n组织ID = 简称" : orgid + "=me";
 	
-	String username = "Your Name";
-	String company	= "test 111";
+	String username = (String)whoami.get("display_name").toString();
+	String company	= (String)whoami.get("company_name").toString();
 
 	String appid		= isHC ?	"rrms-admin"  : "not available";
 	String appkey		= isHC ? 	"63c5cc2de4b1870b9f5bd75a8f14326e7fe4e673" : "not available";
