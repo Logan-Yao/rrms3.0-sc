@@ -285,12 +285,17 @@ SELECT *
 FROM (
 	SELECT
 		l.*,
+		pg_typeof(:src),public.is_uuid(:src) as ___src,
 		c.body AS reply , c.created_at AS "replyOn", c.created_by as "replyBy"
 	FROM (
 		select *
 		FROM shared.chatlist
 		WHERE CASE
-			WHEN public.is_hc(:organization_id) THEN TRUE
+			WHEN public.is_hc(:organization_id) THEN
+				CASE
+					WHEN public.is_uuid(:src) AND :src::text <> '' THEN organization_id = :src::uuid
+					ELSE TRUE
+				END
 			ELSE organization_id = :organization_id::uuid
 		END
 	) l
@@ -456,7 +461,8 @@ AND company != '';
 <sqltype>SELECT</sqltype>
 <sqlstatement>
 <![CDATA[
-SELECT public.is_hc(:organization_id)
+-- SELECT public.is_hc(:organization_id)
+SELECT public.is_uuid(:src) as isuid
 
 ]]>
 </sqlstatement>

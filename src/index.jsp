@@ -298,7 +298,7 @@
 			<div class="list-head" style="margin-top: 10px;background-color: #b1b1b1; " @click="tagDisplay()">
 				非表示
 				({{ bus.cat999.length}})
-				<button class="toggle-button" onclick="toggleContent()">+</button>
+				<button class="toggle-button" onclick2="toggleContent()">+</button>
 			</div>
 			<ul id="display" style="display:none;">
 				<template v-for="row in bus.cat999">
@@ -364,7 +364,7 @@
 			<div><b>{{row.title}}</b></div>
 			<div class="row-body">
 				<span :style="{color: row.basetag == BASEtags.failed ? 'red': '#000'}" class="base-tag">{{row.basetag || BASEtags.newone}}</span>
-				<span v-if="![row.replyBy || row.CreateBy, row.readBy].join().includes(userid)" style="color: red; ">未読　</span>
+				<span v-if="![row.replyBy || row.created_by, row.readBy].join().includes(userid)" style="color: red; ">未読　</span>
 				<span v-if="row.reply"> ▻ {{row.reply}}</span>
 				<span v-else>{{row.body}}</span>
 			</div>
@@ -443,8 +443,7 @@
 	}
 	
 	let linkget		= (row) => {
-		let src		= location.hostname.split('.')[0]
-		src			= src == 'localhost' || src.includes('admin')	? '&src=' + row.src : '' 
+		let src		= isHC() ? '&src=' + row.src : '' 
 		return 		'chat.jsp?cid=' + row.cid + src
 	}
 

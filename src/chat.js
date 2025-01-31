@@ -198,7 +198,7 @@ let filegear = {
 
 	
 	let srcshow		= src => {
-						if(!isHC())	return "未明"
+						if(!isHC())	return "不明"
 						
 						let arr = (srcalias|| '').split('\n')
 								.filter(e => e.trim())

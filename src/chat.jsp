@@ -468,7 +468,7 @@
 				{{row.body}} on {{timefix(row.created_at)}}
 			</div>
 			<div v-else class="grid3">
-				<div :class="char0get(row.created_by) ? 'avatar': 'avatar favicon'">{{row.created_by.at(0).toUpperCase()}}</div>
+				<div :class="char0get(row.created_by) ? 'avatar': 'avatar favicon'">{{row.created_by?.at(0)?.toUpperCase()}}</div>
 				<div class="item">
 					<div class="status grid3">
 						<b>{{userchk(row)}}</b> 
@@ -529,6 +529,7 @@
 <script>
 	let srcalias	= `<%=srcalias%>`
 	<%@include file="chat.js"%>
+	$(document).ready(e => e)
 </script>
 
 <script>
@@ -775,7 +776,7 @@
 	let urlchk		= () => {
 						let {chat}	= bus
 						let host	= location.hostname == 'localhost' ? 'admin2' : location.hostname.split('.')[0]
-						chat.src	= orgid
+						chat.src	= qvar().src || orgid
 						let cid		= chat.cid = chat.cid || qvar().cid || 'new'
 						document.title	= 'RRMSサポート #' + cid
 						
@@ -813,7 +814,7 @@
 	let notread		= () => { // 已读未读，只有在 chat 载入完成后才有效。
 						let {replyID, readBy, created_by} = bus.chat
 						let {created_by: replyBy}	= bus.list.find(row => row.id == replyID) || {}
-						let pass	= [readBy, replyBy || created_by].join().includes(userid)
+						let pass	= [readBy, replyBy || created_by || ''].join().includes(userid)
 						return		created_by && !pass
 					}
 	
