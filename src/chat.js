@@ -198,7 +198,7 @@ let filegear = {
 
 	
 	let srcshow		= src => {
-						if(!isHC())	return "不明"
+						if(!isHC())	return company;
 						
 						let arr = (srcalias|| '').split('\n')
 								.filter(e => e.trim())
