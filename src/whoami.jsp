@@ -7,10 +7,15 @@
 <c:set var="sql">
     SELECT r.email, r.email_verified,
 	       r.id     as user_id,
-	       a.organization_id 
+	       a.organization_id ,
+		   a.display_name , 
+		   o.name as company_name ,
+           public.is_HC(a.organization_id) as isHC
       FROM rrms.users  r
       LEFT JOIN app.users a 
         ON a.user_id = r.id
+	  Left JOIN app.organizations o
+	  	ON o.id = a.organization_id
      WHERE r.email = :email
  </c:set>
 
