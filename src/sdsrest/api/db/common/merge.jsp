@@ -167,7 +167,7 @@
         <%-- for insert --%>
         <c:forEach var="c" items="${sqlParam}">
             <c:set var="fields" value="${fields}${(empty fields) ? ' ' : ' , '}${c.key}" />
-            <c:set var="values" value="${values}${(empty values) ? ':' : ' ,:'}${c.key}" />
+            <c:set var="values" value="${values}${(empty values) ? ':' : ' ,:'}${c.key}${castSuffix[c.key]}" />
         </c:forEach>
 
         <c:if test="${not empty CREATEON_COLUMN}" >
@@ -185,7 +185,7 @@
             <c:set var="conClause"   value="${conClause} ${(empty conClause)   ? '' : ',  '}${c.key}" />
         </c:forEach>
         <c:forEach var="c" items="${updColumns}">
-            <c:set var="setClause"   value="${setClause} ${(empty setClause)   ? '' : ',  '}${c.key} = :${c.key}" />
+            <c:set var="setClause"   value="${setClause}   ${(empty setClause)   ? ' ' : '  ,  '}${c.key} = :${c.key}${castSuffix[c.key]}" />
         </c:forEach>
 
         <c:if test="${not empty UPDATEON_COLUMN}" >
@@ -199,9 +199,9 @@
         </c:if>
 
         <c:set var="sql">
-            INSERT INTO ${SCHEMA_DOT_TABLE} ( ${fields} )    VALUES ( ${values} )
-            ON CONFLICT ( ${conClause} )    DO UPDATE SET ${setClause}
-            RETURNING ${conClause}
+            INSERT INTO ${SCHEMA_DOT_TABLE} ( ${fields} )    VALUES ( ${values} )    
+            ON CONFLICT ( ${conClause} )    DO UPDATE SET ${setClause}    
+            RETURNING ${conClause}    
         </c:set>
 
         <%
