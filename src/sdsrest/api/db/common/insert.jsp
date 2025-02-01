@@ -67,8 +67,8 @@
                     WHEN COLUMN_NAME ='organization_id' AND data_type = 'uuid'               THEN 'organization_id'
                     WHEN COLUMN_NAME ='created_by'      AND data_type = 'uuid'               THEN 'created_by'
                     WHEN COLUMN_NAME ='updated_by'      AND data_type = 'uuid'               THEN 'updated_by'
-                    WHEN c.COLUMN_NAME ='created_by'    AND c.data_type!= 'uuid'             THEN 'created_by_email'
-                    WHEN c.COLUMN_NAME ='updated_by'    AND c.data_type!= 'uuid'             THEN 'updated_by_email'   
+                    WHEN COLUMN_NAME ='created_by'      AND data_type!= 'uuid'               THEN 'created_by_email'
+                    WHEN COLUMN_NAME ='updated_by'      AND data_type!= 'uuid'               THEN 'updated_by_email'   
                     WHEN COLUMN_NAME ='created_at'      AND data_type like 'timestamp%'      THEN 'created_at'
                     WHEN COLUMN_NAME ='updated_at'      AND data_type like 'timestamp%'      THEN 'updated_at'
                 END SPECIAL_COLUMN
