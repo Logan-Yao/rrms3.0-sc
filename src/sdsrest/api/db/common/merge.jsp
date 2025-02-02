@@ -2,6 +2,7 @@
 <%@ include file="/sdsrest/inc/jdbx.jspf" %>
 <%@ include file="/sdsrest/inc/json.jspf" %>
 <%@ include file="/sdsrest/inc/misc.jspf" %>
+<%@ include file="/sdsrest/inc/log.jspf" %>
 
 <c:if test="${empty whoami}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
 
@@ -19,6 +20,8 @@
     //  new Misc(pageContext).assert_DMLOperation("merge", (String)pageContext.getAttribute("TABLE_SCHEMA"), (String)pageContext.getAttribute("TABLE_NAME") );
 
         Object jResult = json.getBodyRawJson2("payloadText", "payloadJson" );
+
+        new APILog().start( pageContext, (String)pageContext.getAttribute("payloadText", PageContext.REQUEST_SCOPE) ); 
 
         // 此JSP 支持 单一Json Object 或 Json Object数组
         // 如果 请求数据是 Json Object数组，直接使用。
@@ -252,3 +255,13 @@
     json.output( "${param}", "${payloadText}", "${payloadJson}", "${success}", "${sql}",  "${sqlParam}", "${error}", "${pgReturning}"  );
 %>
 
+
+<% 
+    JSONObject info = new JSONObject();
+    info.put("success",     pageContext.getAttribute("success") );
+    info.put("pgReturning", pageContext.getAttribute("pgReturning")   );    
+    info.put("error",       pageContext.getAttribute("error")   );
+    new APILog().append( pageContext, info.toString());
+
+    new APILog().end( pageContext ); 
+%>
