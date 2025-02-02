@@ -49,6 +49,9 @@
             Map<String, Object> castSuffix = new LinkedHashMap <>();
             pageContext.setAttribute( "castSuffix", castSuffix );
 
+            Map<String, Object> insColumns = new LinkedHashMap <>();
+            pageContext.setAttribute( "insColumns", insColumns );
+
             Map<String, Object> priColumns = new LinkedHashMap <>();
             pageContext.setAttribute( "priColumns", priColumns );
 
@@ -102,95 +105,102 @@
         sqlParam.clear();
         %> 
 
+        <%-- 如果 请求数据包含此数据 --%>
         <c:forEach items="${rs.rows}" var="r">
             <c:set var="k" value="${r['COLUMN_NAME']}" />
             <c:if test="${jr.containsKey(k)}" >
-                <c:set target="${sqlParam}" property="${k}"  value="${[ jr.get(k) ]}" />
+                <c:set target="${insColumns}" property="${k}"  value="" />
+                <c:if test="${'Y' ne r['PRIMARY_KEY']}" >
+                    <c:set target="${updColumns}" property="${k}"  value="" />
+                </c:if>
+                <c:set target="${sqlParam}"   property="${k}"  value="${[ jr.get(k) ]}" />
             </c:if>
-            <c:if test="${fn:contains('uuid,json',r['data_type'])}">
+        </c:forEach>
+
+         <%-- 下面与 请求数据是否包含此数据 无关--%>
+         <c:forEach items="${rs.rows}" var="r">
+            <c:set var="k" value="${r['COLUMN_NAME']}" />
+
+            <%-- data_type --%>
+            <c:if test="${fn:contains('uuid,json',r['data_type'])}">  <%-- 如果 字段类型是 uuid,json, 在SQL语句中 需要类型转换 ::uuid ::json --%>
                 <c:set target="${castSuffix}" property="${k}"  value="::${r['data_type']}" />
             </c:if>
 
+            <%-- SPECIAL_COLUMN --%>
             <c:set var="sp" value="${r['SPECIAL_COLUMN']}" />
             <c:choose>
-                <c:when test="${empty sp}" >
-                    <% /* do nothing for a normal data column */ %>
-                </c:when>
                 <c:when test="${sp eq 'created_by'}" >
-                    <c:set target="${sqlParam}" property="${k}"  value="${whoami.user_id}" />
+                    <c:set target="${insColumns}" property="${k}"  value="" />                  
+                    <c:set target="${sqlParam}"   property="${k}"  value="${whoami.user_id}" />
                 </c:when>
                 <c:when test="${sp eq 'created_by_email'}" >
-                    <c:set target="${sqlParam}" property="${k}"  value="${whoami.email}" />
+                    <c:set target="${insColumns}" property="${k}"  value="" />     
+                    <c:set target="${sqlParam}"   property="${k}"  value="${whoami.email}" />
                 </c:when>
-                <%--
                 <c:when test="${sp eq 'updated_by'}" >
-                    <c:set target="${sqlParam}" property="${k}"  value="${whoami.user_id}" />
+                    <c:set target="${updColumns}" property="${k}"  value="" />     
+                    <c:set target="${sqlParam}"   property="${k}"  value="${whoami.user_id}" />
                 </c:when>
                 <c:when test="${sp eq 'updated_by_email'}" >
-                    <c:set target="${sqlParam}" property="${k}"  value="${whoami.email}" />
+                    <c:set target="${updColumns}" property="${k}"  value="" />
+                    <c:set target="${sqlParam}"   property="${k}"  value="${whoami.email}" />
                 </c:when>
-                --%>
                 <c:when test="${sp eq 'created_at'}" >
-                    <c:set var="CREATED_AT_COLUMN" value="${k}" />
+                    <c:set target="${insColumns}" property="${k}"  value="NOW()" />
                 </c:when>
-                <%--
                 <c:when test="${sp eq 'updated_at'}" >
-                    <c:set var="UPDATED_AT_COLUMN" value="${k}" />
+                    <c:set target="${updColumns}" property="${k}"  value="NOW()" />
                 </c:when>
-                --%>
-                <c:when test="${sp eq 'organization_id'}" >
+
+                <c:when test="${(sp eq 'organization_id')  and   ('Y' ne r['PRIMARY_KEY'])   and  (not jr.containsKey(k)) }" >
+                    <c:set target="${insColumns}" property="${k}"  value="" />    
+                    <c:set target="${updColumns}" property="${k}"  value="" />
                     <c:set target="${sqlParam}" property="${k}" value="${whoami.organization_id}" />
                 </c:when>
             </c:choose>
             
-            <%-- 
-                Primary Columns 
-                System Controled Updatable Columns : UPDATEON, UPDATEBY, 
-                Usual Updatable Columns
-            --%>
+            <%-- PRIMARY_KEY --%>
             <c:choose>
                 <c:when test="${'Y' eq r['PRIMARY_KEY']}" >
                     <c:set target="${priColumns}" property="${k}"  value="${k}" />
-                </c:when>
-                <c:when test="${jr.containsKey(k)}" >
-                    <c:set target="${updColumns}" property="${k}"  value="${k}" />
                 </c:when>
             </c:choose>
             
         </c:forEach>    
 
         <%-- build SQL command --%>
-        <c:set var="fields" value="" />
-        <c:set var="values" value="" />
+        <c:set var="insFields" value="" />
+        <c:set var="insValues" value="" />
         <c:set var="setClause" value="" />
 
         <%-- for insert --%>
-        <c:forEach var="c" items="${sqlParam}">
-            <c:set var="fields" value="${fields}${(empty fields) ? ' ' : ' , '}${c.key}" />
-            <c:set var="values" value="${values}${(empty values) ? ':' : ' ,:'}${c.key}${castSuffix[c.key]}" />
+        <c:forEach var="c" items="${insColumns}">
+            <c:set var="insFields" value="${insFields}${(empty insFields) ? ' ' : ' , '}${c.key}" />
+            <c:choose>
+                <c:when test="${empty c.value}">
+                    <c:set var="insValues" value="${insValues}${(empty insValues) ? ':' : ' ,:'}${c.key}${castSuffix[c.key]}" />
+                </c:when>
+                <c:otherwise>
+                    <c:set var="insValues" value="${insValues}${(empty insValues) ? ':' : ' , '}${c.value}" />
+                 </c:otherwise>
+            </c:choose>
         </c:forEach>
 
-        <c:if test="${not empty CREATEON_COLUMN}" >
-            <c:set var="fields" value="${fields}${(empty fields) ? ' ' : ' , '}${CREATEON_COLUMN}" />
-            <c:set var="values" value="${values}${(empty values) ? ':' : ' , '} SYSDATE() " />
-        </c:if>
-
-        <c:if test="${not empty UPDATEON_COLUMN}" >
-            <c:set var="fields" value="${fields}${(empty fields) ? ' ' : ' , '}${UPDATEON_COLUMN}" />
-            <c:set var="values" value="${values}${(empty values) ? ':' : ' , '} SYSDATE() " />
-        </c:if>
 
         <%-- for update --%>
         <c:forEach var="c" items="${priColumns}">
             <c:set var="conClause"   value="${conClause} ${(empty conClause)   ? '' : ',  '}${c.key}" />
         </c:forEach>
         <c:forEach var="c" items="${updColumns}">
-            <c:set var="setClause"   value="${setClause}   ${(empty setClause)   ? ' ' : '  ,  '}${c.key} = :${c.key}${castSuffix[c.key]}" />
+            <c:choose>
+                <c:when test="${empty c.value}">
+                    <c:set var="setClause"   value="${setClause}   ${(empty setClause)   ? ' ' : '  ,  '}${c.key} = :${c.key}${castSuffix[c.key]}" />
+                </c:when>
+                <c:otherwise>
+                    <c:set var="setClause"   value="${setClause}   ${(empty setClause)   ? ' ' : '  ,  '}${c.key} = ${c.value}" />
+                 </c:otherwise>
+            </c:choose>
         </c:forEach>
-
-        <c:if test="${not empty UPDATEON_COLUMN}" >
-            <c:set var="setClause"   value="${setClause}   ${(empty setClause)   ? ' ' : '  ,  '}${UPDATEON_COLUMN} = SYSDATE()" />
-        </c:if>	
 
         <c:set var="rs" value="${null}" />
         <c:set var="SCHEMA_DOT_TABLE" value="${TABLE_NAME}"></c:set>
@@ -199,7 +209,7 @@
         </c:if>
 
         <c:set var="sql">
-            INSERT INTO ${SCHEMA_DOT_TABLE} ( ${fields} )    VALUES ( ${values} )    
+            INSERT INTO ${SCHEMA_DOT_TABLE} ( ${insFields} )    VALUES ( ${insValues} )    
             ON CONFLICT ( ${conClause} )    DO UPDATE SET ${setClause}    
             RETURNING ${conClause}    
         </c:set>
