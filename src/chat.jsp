@@ -8,7 +8,7 @@
 <%@ include file="/sdsrest/inc/jdbx.jspf" %>
 <%@ include file="/sdsrest/inc/json.jspf" %>
 
-<c:if test="${empty whoami}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
+<c:if test="${(empty whoami) or (whoami.JSESSIONIDSSO ne cookie.JSESSIONIDSSO.value)}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
 
 <%
   request.setCharacterEncoding("utf-8");

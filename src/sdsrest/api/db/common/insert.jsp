@@ -4,7 +4,7 @@
 <%@ include file="/sdsrest/inc/misc.jspf" %>
 <%@ include file="/sdsrest/inc/log.jspf" %>
 
-<c:if test="${empty whoami}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
+<c:if test="${(empty whoami) or (whoami.JSESSIONIDSSO ne cookie.JSESSIONIDSSO.value)}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
 
 <%  
     Json json = new Json(pageContext);  

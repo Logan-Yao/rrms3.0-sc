@@ -19,6 +19,8 @@
      WHERE r.email = :email
  </c:set>
 
+  <c:set var="JSESSIONIDSSO"  value="${cookie.JSESSIONIDSSO.value}" />
+
 <% 
     Json json=new Json(pageContext); 
     pageContext.setAttribute( "result" , request.getRemoteUser() );
@@ -34,8 +36,6 @@
         javax.servlet.jsp.jstl.sql.Result rs = jdbx.executeQuery((String) pageContext.getAttribute("sql"), sqlParam, -1);
 
         pageContext.setAttribute("whoami",  (rs.getRowCount() >= 1) ? rs.getRows()[0] : null , PageContext.SESSION_SCOPE );
-
-        java.util.SortedMap whoami = (java.util.SortedMap)pageContext.getAttribute("whoami", PageContext.SESSION_SCOPE );
         
     }catch (Exception e) {
         e.printStackTrace(); // print stack trace
@@ -43,4 +43,10 @@
     }
 
     json.output( "${result}" , "${whoami}" ); 
+
+    java.util.SortedMap whoami = (java.util.SortedMap)pageContext.getAttribute("whoami", PageContext.SESSION_SCOPE );
+    if ( null != whoami) {
+        whoami.put( "JSESSIONIDSSO", pageContext.getAttribute("JSESSIONIDSSO") );
+    }
+
 %>
