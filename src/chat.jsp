@@ -6,6 +6,7 @@
 
 <%@ include file="/sdsrest/inc/jdbx.jspf" %>
 <%@ include file="/sdsrest/inc/json.jspf" %>
+<%@ include file="/sdsrest/inc/jdbxLite.jspf"%>
 
 <c:if test="${empty whoami}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
 
