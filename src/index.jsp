@@ -25,7 +25,7 @@
   String orgid = (String)whoami.get("organization_id").toString();
 
   String companylist = "";
-  String compantlistid = "";
+  String companylistid = "";
   //获取客户一览
   Map<String, Object> sqlParam = new LinkedHashMap <>();
   pageContext.setAttribute( "sqlParam", sqlParam );
