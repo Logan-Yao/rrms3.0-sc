@@ -4,167 +4,231 @@
 <%@ include file="/sdsrest/inc/misc.jspf" %>
 <%@ include file="/sdsrest/inc/log.jspf" %>
 
-<c:if test="${empty whoami}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
+<c:if test="${(empty whoami) or (whoami.JSESSIONIDSSO ne cookie.JSESSIONIDSSO.value)}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
 
-<%  Json json = new Json(pageContext);  %>
+<%  
+    Json json = new Json(pageContext);  
+    Jdbx jdbx = new Jdbx(pageContext); 
+    jdbx.bHoldConn = true;
+    jdbx.getConnection().setAutoCommit(false);
+%>
 
 <%-- 如有错误，捕获到e中 --%>
 <c:catch var="e">
 
     <%
-        if ( null==pageContext.getAttribute("payloadJson", PageContext.REQUEST_SCOPE) ) {
-            json.getBodyRawJson("payloadText", "payloadJson" );
-        }
-        json.toMap("${payloadJson}", "jr" );
+    //  new Misc(pageContext).assert_DMLOperation("merge", (String)pageContext.getAttribute("TABLE_SCHEMA"), (String)pageContext.getAttribute("TABLE_NAME") );
+
+        Object jResult = json.getBodyRawJson2("payloadText", "payloadJson" );
 
         new APILog().start( pageContext, (String)pageContext.getAttribute("payloadText", PageContext.REQUEST_SCOPE) ); 
 
-        new Misc(pageContext).assert_Boolean( !"fnd".equalsIgnoreCase((String)pageContext.getAttribute("TABLE_SCHEMA")), "prohibited operation on fnd schema");
-        
-        Map<String, Object> sqlParam = new LinkedHashMap <>();
-        pageContext.setAttribute( "sqlParam", sqlParam );
+        // 此JSP 支持 单一Json Object 或 Json Object数组
+        // 如果 请求数据是 Json Object数组，直接使用。
+        // 如果 请求数据是 单一Json Object，创建 一个 payloadJsonList， 将Json Object放入其中
 
-        Map<String, Object> castSuffix = new LinkedHashMap <>();
-        pageContext.setAttribute( "castSuffix", castSuffix );
+        if ( jResult instanceof JSONArray ){
+            json.toList( "${payloadJson}", "payloadJsonList" );
+        }else{
+            List<Object> payloadJsonList = new ArrayList<Object>();
+            payloadJsonList.add(0, jResult);
+            pageContext.setAttribute( "payloadJsonList", payloadJsonList ); 
+        }
+        pageContext.setAttribute( "payloadJson", null );    // erase payloadJson
 
-        Jdbx jdbx = new Jdbx(pageContext); 
-    %>
 
-    <%-- get primary key column information --%>  
-    <c:set var="sql">
-        SELECT STRING_AGG( c.column_name,  ',' order by ordinal_position)  pkey
-          FROM information_schema.table_constraints tc 
-       -- JOIN information_schema.constraint_column_usage AS ccu USING (constraint_schema, constraint_name)
-          JOIN             public.constraint_column_usage AS ccu USING (constraint_schema, constraint_name) 
-          JOIN information_schema.columns                 AS c 
-            ON c.table_schema = tc.constraint_schema
-           AND tc.table_name  = c.table_name 
-           AND ccu.column_name = c.column_name
-         WHERE tc.constraint_type = 'PRIMARY KEY' 
-           AND tc.table_schema = (case when :TABLE_SCHEMA='' then current_schema() else :TABLE_SCHEMA end)
-           AND tc.table_name   = :TABLE_NAME	
-    </c:set>
-
-    <c:set target="${sqlParam}" property="TABLE_SCHEMA"  value="${TABLE_SCHEMA}" />
-    <c:set target="${sqlParam}" property="TABLE_NAME"    value="${TABLE_NAME}" />
-
-    <%-- 执行 SQL --%>
-    <%
-     jdbx.executeQuery( "${sql}",     "${sqlParam}", "rs",     -1 );
-     sqlParam.clear();
-    %> 
-    
-    <c:set var="RETURNING_PKEY" value="${rs.rows[0]['pkey']}" />
-    <c:if test="${not empty RETURNING_PKEY}" >
-        <c:set var="RETURNING_PKEY" value="RETURNING ${RETURNING_PKEY}" />
-    </c:if>
-
-    <%-- get column information --%>
-    <c:set var="sql">
-        SELECT  COLUMN_NAME, 
-                data_type, 
-                CASE
-                    WHEN COLUMN_NAME ='organization_id' AND data_type = 'uuid'               THEN 'organization_id'
-                    WHEN COLUMN_NAME ='created_by'      AND data_type = 'uuid'               THEN 'created_by'
-                    WHEN COLUMN_NAME ='updated_by'      AND data_type = 'uuid'               THEN 'updated_by'
-                    WHEN COLUMN_NAME ='created_by'      AND data_type!= 'uuid'               THEN 'created_by_email'
-                    WHEN COLUMN_NAME ='updated_by'      AND data_type!= 'uuid'               THEN 'updated_by_email'   
-                    WHEN COLUMN_NAME ='created_at'      AND data_type like 'timestamp%'      THEN 'created_at'
-                    WHEN COLUMN_NAME ='updated_at'      AND data_type like 'timestamp%'      THEN 'updated_at'
-                END SPECIAL_COLUMN
-          FROM  INFORMATION_SCHEMA.COLUMNS
-         WHERE  
-                table_schema = (case when :TABLE_SCHEMA='' then current_schema() else :TABLE_SCHEMA end)
-           AND  table_name = :TABLE_NAME
-         ORDER BY ORDINAL_POSITION
-    </c:set>
-
-    <c:set target="${sqlParam}" property="TABLE_SCHEMA"  value="${TABLE_SCHEMA}" />
-    <c:set target="${sqlParam}" property="TABLE_NAME"    value="${TABLE_NAME}" />
-
-    <%-- 执行 SQL --%>
-    <%
-     jdbx.executeQuery( "${sql}",     "${sqlParam}", "rs",     -1 );
-     sqlParam.clear();
-    %> 
-
-    <c:forEach items="${rs.rows}" var="r">
-        <c:set var="k" value="${r['COLUMN_NAME']}" />
-        <c:if test="${jr.containsKey(k)}" >
-            <c:set target="${sqlParam}" property="${k}"  value="${[ jr.get(k) ]}" />
-        </c:if>
-
-        <c:if test="${fn:contains('uuid,json',r['data_type'])}">
-            <c:set target="${castSuffix}" property="${k}"  value="::${r['data_type']}" />
-        </c:if>
-        
-        <c:set var="sp" value="${r['SPECIAL_COLUMN']}" />
-        <c:choose>
-            <c:when test="${empty sp}" >
-                <% /* do nothing for a normal data column */ %>
-            </c:when>
-            <c:when test="${sp eq 'created_by'}" >
-                <c:set target="${sqlParam}" property="${k}"  value="${whoami.user_id}" />
-            </c:when>
-            <c:when test="${sp eq 'created_by_email'}" >
-                <c:set target="${sqlParam}" property="${k}"  value="${whoami.email}" />
-            </c:when>
-            <%--
-            <c:when test="${sp eq 'updated_by'}" >
-                <c:set target="${sqlParam}" property="${k}"  value="${whoami.user_id}" />
-            </c:when>
-            <c:when test="${sp eq 'updated_by_email'}" >
-                <c:set target="${sqlParam}" property="${k}"  value="${whoami.email}" />
-            </c:when>
-            --%>
-            <c:when test="${sp eq 'created_at'}" >
-                <c:set var="CREATED_AT_COLUMN" value="${k}" />
-            </c:when>
-            <%--
-            <c:when test="${sp eq 'updated_at'}" >
-                <c:set var="UPDATED_AT_COLUMN" value="${k}" />
-            </c:when>
-            --%>
-            <c:when test="${sp eq 'organization_id'}" >
-                <c:set target="${sqlParam}" property="${k}" value="${whoami.organization_id}" />
-            </c:when>
-        </c:choose>
-    </c:forEach>    
-
-    <%-- build SQL command --%>
-    <c:forEach var="c" items="${sqlParam}">
-        <c:set var="fields" value="${fields}${(empty fields) ? ' ' : ' , '}${c.key}" />
-        <c:set var="values" value="${values}${(empty values) ? ':' : ' ,:'}${c.key}${castSuffix[c.key]}" />
-    </c:forEach>
-
-    <c:if test="${not empty CREATED_AT_COLUMN}" >
-        <c:set var="fields" value="${fields}${(empty fields) ? ' ' : ' , '}${CREATED_AT_COLUMN}" />
-        <c:set var="values" value="${values}${(empty values) ? ':' : ' , '} current_timestamp " />
-    </c:if>
-
-<%--
-    <c:if test="${not empty UPDATED_AT_COLUMN}" >
-        <c:set var="fields" value="${fields}${(empty fields) ? ' ' : ' , '}${UPDATED_AT_COLUMN}" />
-        <c:set var="values" value="${values}${(empty values) ? ':' : ' , '} current_timestamp " />
-    </c:if>
---%>
-
-    <c:set var="rs" value="${null}" />
-    <c:set var="SCHEMA_DOT_TABLE" value="${TABLE_NAME}"></c:set>
-    <c:if test="${not empty TABLE_SCHEMA}">
-        <c:set var="SCHEMA_DOT_TABLE" value="${TABLE_SCHEMA}.${TABLE_NAME}"></c:set>
-    </c:if>
-    <c:set var="sql">
-        INSERT INTO ${SCHEMA_DOT_TABLE} ( ${fields} ) 
-                           VALUES ( ${values} )
-                           ${RETURNING_PKEY}
-    </c:set>
-
-    <%
-        jdbx.execute( "${sql}", "${sqlParam}", "pgReturning" );
+        List<Object> pgReturningList = new ArrayList<Object>();
+        pageContext.setAttribute( "pgReturningList", pgReturningList ); 
     %>
 
 
+    <c:forEach items="${payloadJsonList}" var="payloadJson">
+        
+        <%  json.toMap("${payloadJson}", "jr" ); 
+
+            Map<String, Object> sqlParam = new LinkedHashMap <>();
+            pageContext.setAttribute( "sqlParam", sqlParam );
+
+            Map<String, Object> castSuffix = new LinkedHashMap <>();
+            pageContext.setAttribute( "castSuffix", castSuffix );
+
+            Map<String, Object> insColumns = new LinkedHashMap <>();
+            pageContext.setAttribute( "insColumns", insColumns );
+
+            Map<String, Object> priColumns = new LinkedHashMap <>();
+            pageContext.setAttribute( "priColumns", priColumns );
+
+            Map<String, Object> updColumns = new LinkedHashMap <>();
+            pageContext.setAttribute( "updColumns", updColumns );
+        %>
+
+
+        <%-- get column information --%>
+        <c:set var="sql">
+            SELECT c.COLUMN_NAME, 
+            c.data_type,
+            CASE
+                WHEN c.COLUMN_NAME ='organization_id' AND c.data_type = 'uuid'               THEN 'organization_id'
+                WHEN c.COLUMN_NAME ='created_by'      AND c.data_type = 'uuid'               THEN 'created_by'
+                WHEN c.COLUMN_NAME ='updated_by'      AND c.data_type = 'uuid'               THEN 'updated_by'
+                WHEN c.COLUMN_NAME ='created_by'      AND c.data_type!= 'uuid'               THEN 'created_by_email'
+                WHEN c.COLUMN_NAME ='updated_by'      AND c.data_type!= 'uuid'               THEN 'updated_by_email'   
+                WHEN c.COLUMN_NAME ='created_at'      AND c.data_type like 'timestamp%'      THEN 'created_at'
+                WHEN c.COLUMN_NAME ='updated_at'      AND c.data_type like 'timestamp%'      THEN 'updated_at'
+            END SPECIAL_COLUMN,
+            pk.primary_key
+            FROM  information_schema.columns   c
+            LEFT JOIN
+            (
+                SELECT c.column_name,  'Y' as primary_key
+                FROM information_schema.table_constraints tc 
+            -- JOIN information_schema.constraint_column_usage AS ccu USING (constraint_schema, constraint_name) 
+                JOIN             public.constraint_column_usage AS ccu USING (constraint_schema, constraint_name) 
+                JOIN information_schema.columns                 AS c 
+                    ON c.table_schema = tc.constraint_schema
+                AND tc.table_name  = c.table_name 
+                AND ccu.column_name = c.column_name
+                WHERE tc.constraint_type = 'PRIMARY KEY' 
+                AND tc.table_schema = (case when :TABLE_SCHEMA='' then current_schema() else :TABLE_SCHEMA end)
+                AND tc.table_name = :TABLE_NAME	
+            ) pk	
+            ON pk.column_name = c.column_name
+            WHERE
+                    c.table_schema = (case when :TABLE_SCHEMA='' then current_schema() else :TABLE_SCHEMA end)
+            AND  c.table_name   = :TABLE_NAME
+            ORDER BY c.ordinal_position;
+        </c:set>
+
+        <c:set target="${sqlParam}" property="TABLE_SCHEMA"  value="${TABLE_SCHEMA}" />
+        <c:set target="${sqlParam}" property="TABLE_NAME"    value="${TABLE_NAME}" />
+
+        <%-- 执行 SQL --%>
+        <%
+        jdbx.executeQuery( "${sql}",     "${sqlParam}", "rs",     -1 );
+        sqlParam.clear();
+        %> 
+
+        <%-- 如果 请求数据包含此数据 --%>
+        <c:forEach items="${rs.rows}" var="r">
+            <c:set var="k" value="${r['COLUMN_NAME']}" />
+            <c:if test="${jr.containsKey(k)}" >
+                <c:set target="${insColumns}" property="${k}"  value="" />
+                <c:if test="${'Y' ne r['PRIMARY_KEY']}" >
+                    <c:set target="${updColumns}" property="${k}"  value="" />
+                </c:if>
+                <c:set target="${sqlParam}"   property="${k}"  value="${[ jr.get(k) ]}" />
+            </c:if>
+        </c:forEach>
+
+         <%-- 下面与 请求数据是否包含此数据 无关--%>
+         <c:forEach items="${rs.rows}" var="r">
+            <c:set var="k" value="${r['COLUMN_NAME']}" />
+
+            <%-- data_type --%>
+            <c:if test="${fn:contains('uuid,json',r['data_type'])}">  <%-- 如果 字段类型是 uuid,json, 在SQL语句中 需要类型转换 ::uuid ::json --%>
+                <c:set target="${castSuffix}" property="${k}"  value="::${r['data_type']}" />
+            </c:if>
+
+            <%-- SPECIAL_COLUMN --%>
+            <c:set var="sp" value="${r['SPECIAL_COLUMN']}" />
+            <c:choose>
+                <c:when test="${sp eq 'created_by'}" >
+                    <c:set target="${insColumns}" property="${k}"  value="" />                  
+                    <c:set target="${sqlParam}"   property="${k}"  value="${whoami.user_id}" />
+                </c:when>
+                <c:when test="${sp eq 'created_by_email'}" >
+                    <c:set target="${insColumns}" property="${k}"  value="" />     
+                    <c:set target="${sqlParam}"   property="${k}"  value="${whoami.email}" />
+                </c:when>
+                <c:when test="${sp eq 'updated_by'}" >
+                    <c:set target="${updColumns}" property="${k}"  value="" />     
+                    <c:set target="${sqlParam}"   property="${k}"  value="${whoami.user_id}" />
+                </c:when>
+                <c:when test="${sp eq 'updated_by_email'}" >
+                    <c:set target="${updColumns}" property="${k}"  value="" />
+                    <c:set target="${sqlParam}"   property="${k}"  value="${whoami.email}" />
+                </c:when>
+                <c:when test="${sp eq 'created_at'}" >
+                    <c:set target="${insColumns}" property="${k}"  value="NOW()" />
+                </c:when>
+                <c:when test="${sp eq 'updated_at'}" >
+                    <c:set target="${updColumns}" property="${k}"  value="NOW()" />
+                </c:when>
+
+                <c:when test="${(sp eq 'organization_id')  and   ('Y' ne r['PRIMARY_KEY'])   and  (not jr.containsKey(k)) }" >
+                    <c:set target="${insColumns}" property="${k}"  value="" />    
+                    <c:set target="${updColumns}" property="${k}"  value="" />
+                    <c:set target="${sqlParam}" property="${k}" value="${whoami.organization_id}" />
+                </c:when>
+            </c:choose>
+            
+            <%-- PRIMARY_KEY --%>
+            <c:choose>
+                <c:when test="${'Y' eq r['PRIMARY_KEY']}" >
+                    <c:set target="${priColumns}" property="${k}"  value="${k}" />
+                </c:when>
+            </c:choose>
+            
+        </c:forEach>    
+
+        <%-- build SQL command --%>
+        <c:set var="insFields" value="" />
+        <c:set var="insValues" value="" />
+        <c:set var="setClause" value="" />
+
+        <%-- for insert --%>
+        <c:forEach var="c" items="${insColumns}">
+            <c:set var="insFields" value="${insFields}${(empty insFields) ? ' ' : ' , '}${c.key}" />
+            <c:choose>
+                <c:when test="${empty c.value}">
+                    <c:set var="insValues" value="${insValues}${(empty insValues) ? ':' : ' ,:'}${c.key}${castSuffix[c.key]}" />
+                </c:when>
+                <c:otherwise>
+                    <c:set var="insValues" value="${insValues}${(empty insValues) ? ':' : ' , '}${c.value}" />
+                 </c:otherwise>
+            </c:choose>
+        </c:forEach>
+
+
+        <%-- for update --%>
+        <c:forEach var="c" items="${priColumns}">
+            <c:set var="conClause"   value="${conClause} ${(empty conClause)   ? '' : ',  '}${c.key}" />
+        </c:forEach>
+        <c:forEach var="c" items="${updColumns}">
+            <c:choose>
+                <c:when test="${empty c.value}">
+                    <c:set var="setClause"   value="${setClause}   ${(empty setClause)   ? ' ' : '  ,  '}${c.key} = :${c.key}${castSuffix[c.key]}" />
+                </c:when>
+                <c:otherwise>
+                    <c:set var="setClause"   value="${setClause}   ${(empty setClause)   ? ' ' : '  ,  '}${c.key} = ${c.value}" />
+                 </c:otherwise>
+            </c:choose>
+        </c:forEach>
+
+        <c:set var="rs" value="${null}" />
+        <c:set var="SCHEMA_DOT_TABLE" value="${TABLE_NAME}"></c:set>
+        <c:if test="${not empty TABLE_SCHEMA}">
+            <c:set var="SCHEMA_DOT_TABLE" value="${TABLE_SCHEMA}.${TABLE_NAME}"></c:set>
+        </c:if>
+
+        <c:set var="sql">
+            INSERT INTO ${SCHEMA_DOT_TABLE} ( ${insFields} )    VALUES ( ${insValues} )    
+        --  ON CONFLICT ( ${conClause} )    DO UPDATE SET ${setClause}    
+            RETURNING ${conClause}    
+        </c:set>
+
+        <%
+            jdbx.execute( "${sql}", "${sqlParam}", "pgReturning" );
+            pgReturningList.add( pageContext.getAttribute("pgReturning") ); 
+        %>
+
+    </c:forEach>  <%-- payloadJsonList --%>
+
+
+    <%
+        // 如果 请求数据是 Json Object数组，pgReturning = pgReturningList
+        if ( jResult instanceof JSONArray ) pageContext.setAttribute("pgReturning", pageContext.getAttribute("pgReturningList") );
+    %>
 
 </c:catch>
 
@@ -174,17 +238,23 @@
 <c:choose>
      <c:when test="${not empty e}">
         <c:set var="error" value="${e.toString()}" />
+        <% jdbx.getConnection().rollback(); %>
     </c:when>
     <c:otherwise>
         <c:set var="success"  value="${true}" />
+        <% jdbx.getConnection().commit(); %>
     </c:otherwise>
 </c:choose>
 
 
 <%-- 输出Json结果 --%>
 <%
-    json.output( "${param}", "${payloadText}", "${payloadJson}", "${success}", "${sql}",  "${sqlParam}", "${error}", "${rowCount}", "${pgReturning}"  );
+    jdbx.getConnection().setAutoCommit(true);
+    jdbx.bHoldConn=false;
+    jdbx.closeConnection();
+    json.output( "${param}", "${payloadText}", "${payloadJson}", "${success}", "${sql}",  "${sqlParam}", "${error}", "${pgReturning}"  );
 %>
+
 
 <% 
     JSONObject info = new JSONObject();

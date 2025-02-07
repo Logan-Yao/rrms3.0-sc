@@ -11,7 +11,7 @@
 <%@ page import="org.apache.commons.mail.EmailException" %>
 <%@ page import="org.apache.commons.mail.HtmlEmail" %>
 
-<c:if test="${empty whoami}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
+<c:if test="${(empty whoami) or (whoami.JSESSIONIDSSO ne cookie.JSESSIONIDSSO.value)}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
 
 <%!
 

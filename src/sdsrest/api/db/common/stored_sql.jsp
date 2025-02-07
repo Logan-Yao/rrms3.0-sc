@@ -7,7 +7,7 @@
 
 <%@ page import="java.util.regex.*" %>
 
-<c:if test="${empty whoami}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
+<c:if test="${(empty whoami) or (whoami.JSESSIONIDSSO ne cookie.JSESSIONIDSSO.value)}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
 
 <%
     Map<String,Map<String,String>> stored_sql = (Map<String,Map<String,String>>)application.getAttribute("global_stored_sql");

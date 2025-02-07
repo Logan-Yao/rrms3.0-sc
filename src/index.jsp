@@ -7,8 +7,10 @@
 
 <%@ include file="/sdsrest/inc/jdbx.jspf" %>
 <%@ include file="/sdsrest/inc/json.jspf" %>
+<%@ include file="/sdsrest/inc/jdbxLite.jspf"%>
 
-<c:if test="${empty whoami}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
+<c:if test="${(empty whoami) or (whoami.JSESSIONIDSSO ne cookie.JSESSIONIDSSO.value)}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
+
 
 <%
   request.setCharacterEncoding("utf-8");
@@ -22,10 +24,36 @@
   Map<String,Object> whoami = (Map<String,Object>)pageContext.getAttribute("whoami", PageContext.SESSION_SCOPE);
   String userid = (String)whoami.get("email").toString();
   String orgid = (String)whoami.get("organization_id").toString();
+
+  String companylist = "";
+  String companylistid = "";
+  //获取客户一览
+  Map<String, Object> sqlParam = new LinkedHashMap <>();
+  pageContext.setAttribute( "sqlParam", sqlParam );
+  Jdbx jdbx = new Jdbx(pageContext);
+  try ( java.sql.Connection conn = jdbx.getConnection() ){
+	try{
+          conn.setAutoCommit(false);
+	  JdbxLite jdbxl = new JdbxLite( conn );
+          java.sql.ResultSet rs = jdbxl.executeQuery("SELECT id , concat(id,'=',name) as company FROM app.organizations", sqlParam).rs;
+	  int c = 0;
+          while(rs.next()){
+	     c++;
+	     companylist += rs.getString("company") + "\n";
+	     companylistid += rs.getString("id") + "|";
+	  }
+	  if(c==0){
+	     companylist += "ceb5ef93-7c24-4694-bcc4-fa9a1c068951=検証用アカウント\nd403e6ab-3fd2-44d0-99c2-131c3b93084a=admin\n";
+	     companylistid += "ceb5ef93-7c24-4694-bcc4-fa9a1c068951|d403e6ab-3fd2-44d0-99c2-131c3b93084a";
+	  }
+	}catch(Exception e){
+	     conn.rollback();
+	}
+  }
 	boolean isHC = (boolean)whoami.get("isHC");
 
-	String srcstr = isHC ? "ceb5ef93-7c24-4694-bcc4-fa9a1c068951|d403e6ab-3fd2-44d0-99c2-131c3b93084a" : "";
-	String srcalias		= isHC ?	"ceb5ef93-7c24-4694-bcc4-fa9a1c068951=検証用アカウント\nd403e6ab-3fd2-44d0-99c2-131c3b93084a=admin\n组织ID = 简称" : orgid + "=me";
+	String srcstr = isHC ? companylistid : "";
+	String srcalias		= isHC ?	companylist : orgid + "=me";
 	
 	String username = (String)whoami.get("display_name").toString();
 	String company	= (String)whoami.get("company_name").toString();

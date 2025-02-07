@@ -1,5 +1,4 @@
 ﻿<%@page contentType="text/html;charset=utf-8"%>
-
 <%@ taglib uri="http://java.sun.com/jsp/jstl/sql" prefix="sql"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
@@ -7,8 +6,9 @@
 
 <%@ include file="/sdsrest/inc/jdbx.jspf" %>
 <%@ include file="/sdsrest/inc/json.jspf" %>
+<%@ include file="/sdsrest/inc/jdbxLite.jspf"%>
 
-<c:if test="${empty whoami}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
+<c:if test="${(empty whoami) or (whoami.JSESSIONIDSSO ne cookie.JSESSIONIDSSO.value)}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
 
 <%
   request.setCharacterEncoding("utf-8");
@@ -18,7 +18,27 @@
     language="japanese";
     session.setAttribute("language", language);
   }
-
+  String companylist = "";
+  //获取客户一览
+  Map<String, Object> sqlParam = new LinkedHashMap <>();
+  pageContext.setAttribute( "sqlParam", sqlParam );
+  Jdbx jdbx = new Jdbx(pageContext);
+  try ( java.sql.Connection conn = jdbx.getConnection() ){
+	try{
+          conn.setAutoCommit(false);
+	  JdbxLite jdbxl = new JdbxLite( conn );
+          java.sql.ResultSet rs = jdbxl.executeQuery("SELECT concat(id,'=',name) as company FROM app.organizations", sqlParam).rs;
+	  int c = 0;
+          while(rs.next()){
+	     c++;
+	     companylist += rs.getString("company") + "\n";
+	  }
+	  if(c==0)
+	     companylist += "ceb5ef93-7c24-4694-bcc4-fa9a1c068951=検証用アカウント\nd403e6ab-3fd2-44d0-99c2-131c3b93084a=admin\n";
+	}catch(Exception e){
+	     conn.rollback();
+	}
+  }
   Map<String,Object> whoami = (Map<String,Object>)pageContext.getAttribute("whoami", PageContext.SESSION_SCOPE);
   String userid = (String)whoami.get("email").toString();
   String orgid = (String)whoami.get("organization_id").toString();
@@ -26,7 +46,7 @@
 	String username = "Your Name";
 	String company	= "test 111";
 
-	String srcalias		= isHC ?	"ceb5ef93-7c24-4694-bcc4-fa9a1c068951=検証用アカウント\nd403e6ab-3fd2-44d0-99c2-131c3b93084a=admin\n组织ID = 简称" : "me";
+	String srcalias		= isHC ?	companylist : "me"; //组织ID = 简称
 	String appid		= isHC ?	"rrms-admin"  : "not available";
 	String appkey		= isHC ? 	"63c5cc2de4b1870b9f5bd75a8f14326e7fe4e673" : "not available";
 	String appcode		= isHC ? 	"6da16d8cb2e3387f9a3aec5345bddf57e8232150" : "not available";
