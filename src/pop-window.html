@@ -131,7 +131,7 @@
 							let {bcc, MsgJ, Name}	= rows[0]
 							let {src, cid}	= bus.chat
 							src			= (src || '').endsWith('2') ? src.slice(0, -1) : src
-							let href	= 'https://v2dev.hcrrms.com' + location.href.split(location.host)[1]
+							let href	= location.href
 							MsgJ		= (MsgJ || '').replace(/\r\n/g, '\n')
 										.replace(/\n/g, '<br/>')
 										.replace('%SCID%', rowidstr(bus.chat))
