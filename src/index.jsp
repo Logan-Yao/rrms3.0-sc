@@ -27,7 +27,7 @@
 
   String companylist = "";
   String companylistid = "";
-  //获取客户一览test
+  //获取客户一览test2
   Map<String, Object> sqlParam = new LinkedHashMap <>();
   pageContext.setAttribute( "sqlParam", sqlParam );
   Jdbx jdbx = new Jdbx(pageContext);
