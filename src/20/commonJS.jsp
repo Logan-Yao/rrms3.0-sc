@@ -1,18 +1,20 @@
 <script>
-let net         = (key, para=0)     =>{
-    let sdsuri		= '/chat/sdsrest/pub/db/'
-    let sqluri		= sdsuri + 'stored_sql.jsp?SQL_ID='
-    let pubsqluri	= '/stored_sql.jsp?SQL_ID='
-    let sqlins		= sdsuri + 'merge.jsp?TABLE_NAME='
-	let isins		= key.startsWith('i/')
-    
-    let sdata    = {	uri	: key.startsWith('//') ? key.replace('//', sqluri)
-    						: key.startsWith('i/') ? key.replace('i/', sqluri) 
-                			: key.startsWith('$$') ? key.replace('$$', sqlins) 
-                			: key.replace('##', pubsqluri), 
-                		json: para,
-                	}
-    let headset = {headers:{'Content-Type': 'application/json'}}
+let net = (key, para = {}) => {
+    let store_sql_url = '/api/customer/rest/stored';
+    let sqlins        = '/api/customer/rest/merge';
+
+    // 构造 sqlId
+    let sqlId = key.startsWith('//') ? key.slice(2) :
+                key.replace('$$', sqlins);
+
+    // 最终发送数据
+    let sdata = {
+        sqlId: sqlId,
+        params: para
+    };
+
+    // 可选：发送请求（根据你的实际请求方式使用 fetch/axios 等）
+    let headset = { headers: { 'Content-Type': 'application/json' } };
 
     return        axios.post(sdata.uri, sdata.json, headset)
                 .then(resp => {

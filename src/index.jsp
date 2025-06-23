@@ -372,18 +372,26 @@
 				
 	let listload	= (src = '') => {
 		bus.src		= src
-		return net('//chatlist.allWithReply@chat', {src})
-					.then(rows => {
-						bus.keys
-						.forEach((key, kid) => bus[key] = rows
-							.filter(row => row.state == key.slice(3))
-						);
-						
-						let id		= bus.srcarr.indexOf(src)
-						let para	= id < 0 ? '' : 'src=' + id
-						if(para 	== location.search) return 
-						history.pushState({}, '', location.pathname + '?' + para)
-					})
+		return net('//users-list', 
+					{
+						"limit": 10,
+						"offset": 0
+					}
+					)
+					.then(rows => 
+						console.log(rows);
+//					{
+//						bus.keys
+//						.forEach((key, kid) => bus[key] = rows
+//							.filter(row => row.state == key.slice(3))
+//						);
+//						
+//						let id		= bus.srcarr.indexOf(src)
+//						let para	= id < 0 ? '' : 'src=' + id
+//						if(para 	== location.search) return 
+//						history.pushState({}, '', location.pathname + '?' + para)
+//					}
+//					)
 	}
 	
 	let listfilter	= (keyword = '') => {
