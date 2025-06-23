@@ -14,7 +14,15 @@ let net = (key, para = {}) => {
     };
 
     // 可选：发送请求（根据你的实际请求方式使用 fetch/axios 等）
-    let headset = { headers: { 'Content-Type': 'application/json' } };
+	// 获取 token（你可以根据实际情况改为从 cookie、sessionStorage、全局变量等获取）
+    const token = localStorage.getItem('token'); 
+    // 设置请求头（含 token）
+    let headset = {
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`     // 👈 添加这一行
+        }
+    };
 
     return        axios.post(sdata.uri, sdata.json, headset)
                 .then(resp => {
