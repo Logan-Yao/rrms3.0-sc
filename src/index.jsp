@@ -377,9 +377,8 @@
 						"limit": 10,
 						"offset": 0
 					}
-					)
-					.then(rows => 
-						console.log(rows);
+					).then(rows => 
+						console.log(rows)
 //					{
 //						bus.keys
 //						.forEach((key, kid) => bus[key] = rows
@@ -391,7 +390,7 @@
 //						if(para 	== location.search) return 
 //						history.pushState({}, '', location.pathname + '?' + para)
 //					}
-//					)
+					)
 	}
 	
 	let listfilter	= (keyword = '') => {
