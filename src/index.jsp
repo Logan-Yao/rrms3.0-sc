@@ -373,25 +373,20 @@
 				
 	let listload	= (src = '') => {
 		bus.src		= src
-		return net('//users-list', 
-					{
-						"limit": 10,
-						"offset": 0
-					}
-					).then(rows => 
+		return net('//chatlist.allWithReply',{src}
+					).then(rows => {
 						console.log(rows)
-//					{
-//						bus.keys
-//						.forEach((key, kid) => bus[key] = rows
-//							.filter(row => row.state == key.slice(3))
-//						);
-//						
-//						let id		= bus.srcarr.indexOf(src)
-//						let para	= id < 0 ? '' : 'src=' + id
-//						if(para 	== location.search) return 
-//						history.pushState({}, '', location.pathname + '?' + para)
-//					}
-					).catch(err => {
+					
+						bus.keys
+						.forEach((key, kid) => bus[key] = rows
+							.filter(row => row.state == key.slice(3))
+						);
+						
+						let id		= bus.srcarr.indexOf(src)
+						let para	= id < 0 ? '' : 'src=' + id
+						if(para 	== location.search) return 
+						history.pushState({}, '', location.pathname + '?' + para)
+					}).catch(err => {
 						console.error('Caught error:', err);  // 捕捉到 内部或解析失败
 					})
 	}
