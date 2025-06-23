@@ -194,7 +194,7 @@ let filegear = {
 						setTimeout(() => window.open(bus.urls[uid], "_blank"), 0)
 					}
 	
-	let isHC		= () => yes //要从后端获取
+	let isHC		= () => true //要从后端获取
 
 	
 	let srcshow		= src => {
