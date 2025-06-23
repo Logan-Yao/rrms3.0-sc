@@ -12,65 +12,6 @@
 
   <request-character-encoding>UTF-8</request-character-encoding>
 
-  <security-role>
-      <role-name>rrms-user</role-name>
-  </security-role>
-
-  <security-constraint>
-    <web-resource-collection>
-        <web-resource-name>
-        </web-resource-name>
-        <url-pattern>/*</url-pattern>
-    </web-resource-collection>
-    <auth-constraint>
-        <role-name>rrms-user</role-name>
-    </auth-constraint>
-  </security-constraint>
-
-  <security-constraint>
-    <web-resource-collection>
-        <web-resource-name>anybody-can-access</web-resource-name>
-        <url-pattern>/logout.jsp</url-pattern>
-    </web-resource-collection>
-    <!-- OMIT auth-constraint -->
-  </security-constraint>
-
-  <login-config>
-    <auth-method>BASIC</auth-method>
-    <realm-name>rrms app api</realm-name>
-  </login-config>
-
-
-    <!-- javax.servlet.jsp.jstl.sql.Result  isLimitedByMaxRows -->
-    <context-param>
-       <param-name>result-maxrows</param-name>
-       <param-value>50</param-value>
-    </context-param>
-
-    <context-param>
-        <param-name>output-debug-info-in-json</param-name>
-        <param-value>true</param-value>
-    </context-param>
-
-    <context-param>
-        <param-name>output-null-in-json</param-name>
-        <param-value>true</param-value>
-    </context-param>
-  	
-    <context-param>
-        <param-name>rrms-file-put-root</param-name>
-        <param-value>/var/rrms/chat</param-value>
-    </context-param>
-
-    <context-param>
-      <param-name>rrms-file-quota-per-org</param-name>
-      <param-value>21474836480</param-value>
-    </context-param>
-
-    <context-param>
-      <param-name>rrms-exception-root</param-name>
-      <param-value>/var/rrms/chat-exception</param-value>
-    </context-param>
 
     <!-- https://docs.oracle.com/javaee/7/api/javax/servlet/descriptor/JspPropertyGroupDescriptor.html -->
     <jsp-config>

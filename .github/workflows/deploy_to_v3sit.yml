@@ -1,0 +1,28 @@
+name: deploy_to_v3sit
+
+on:
+  # Triggers the workflow on push events for the "main" branch
+  push:
+    branches: [ "main" ]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+jobs:
+
+  build:
+    runs-on: [self-hosted,tokyo]
+    steps:
+
+      - uses: actions/checkout@v4
+        with:
+          clean: false
+          fetch-depth: 20
+          set-safe-directory: false
+
+      - name: build and deploy
+        run: |
+          rm   -f ./war/chat.war
+          cd ./src    &&    jar -cf ../war/chat.war *    &&    sleep 2
+          source ~/v3sit.env
+          curl -u $TOMCAT_USERNAME:$TOMCAT_PASSWORD -T $GITHUB_WORKSPACE/war/chat.war "$TOMCAT_SERVER/manager/text/deploy?path=/chat&update=true" --silent --fail --max-time 120
