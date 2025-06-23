@@ -5,9 +5,6 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 
-<%@ include file="/sdsrest/inc/jdbx.jspf" %>
-<%@ include file="/sdsrest/inc/json.jspf" %>
-<%@ include file="/sdsrest/inc/jdbxLite.jspf"%>
 
 <c:if test="${(empty whoami) or (whoami.JSESSIONIDSSO ne cookie.JSESSIONIDSSO.value)}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
 
