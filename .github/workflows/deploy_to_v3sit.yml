@@ -22,12 +22,7 @@ jobs:
 
       - name: build and deploy
         run: |
-          cd $GITHUB_WORKSPACE
           rm   -f ./war/chat.war
-          source ./misc/make_changelog_jsp.sh > ./src/changelog.jsp
-          cd ./src
-          xmllint -noout WEB-INF/stored_sql.xml
-          jar -cf ../war/chat.war *    &&    sleep 2
-          cd $GITHUB_WORKSPACE
+          cd ./src    &&    jar -cf ../war/chat.war *    &&    sleep 2
           source ~/v3sit.env
           curl -u $TOMCAT_USERNAME:$TOMCAT_PASSWORD -T $GITHUB_WORKSPACE/war/chat.war "$TOMCAT_SERVER/manager/text/deploy?path=/chat&update=true" --silent --fail --max-time 120
