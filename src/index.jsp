@@ -1,67 +1,4 @@
-<%@page contentType="text/html;charset=utf-8"%>
-
-<%@ taglib uri="http://java.sun.com/jsp/jstl/sql" prefix="sql"%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
-
-<%@ include file="/sdsrest/inc/jdbx.jspf" %>
-<%@ include file="/sdsrest/inc/json.jspf" %>
-<%@ include file="/sdsrest/inc/jdbxLite.jspf"%>
-
-<c:if test="${(empty whoami) or (whoami.JSESSIONIDSSO ne cookie.JSESSIONIDSSO.value)}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
-
-
-<%
-  request.setCharacterEncoding("utf-8");
-
-  String language = (String)session.getAttribute( "language" );
-  if( language== null || "".equals(language.trim())){
-    language="japanese";
-    session.setAttribute("language", language);
-  }
-
-  Map<String,Object> whoami = (Map<String,Object>)pageContext.getAttribute("whoami", PageContext.SESSION_SCOPE);
-  String userid = (String)whoami.get("email").toString();
-  String orgid = (String)whoami.get("organization_id").toString();
-
-  String companylist = "";
-  String companylistid = "";
-  //获取客户一览test2
-  Map<String, Object> sqlParam = new LinkedHashMap <>();
-  pageContext.setAttribute( "sqlParam", sqlParam );
-  Jdbx jdbx = new Jdbx(pageContext);
-  try ( java.sql.Connection conn = jdbx.getConnection() ){
-	try{
-          conn.setAutoCommit(false);
-	  JdbxLite jdbxl = new JdbxLite( conn );
-          java.sql.ResultSet rs = jdbxl.executeQuery("SELECT id , concat(id,'=',name) as company FROM app.organizations", sqlParam).rs;
-	  int c = 0;
-          while(rs.next()){
-	     c++;
-	     companylist += rs.getString("company") + "\n";
-	     companylistid += rs.getString("id") + "|";
-	  }
-	  if(c==0){
-	     companylist += "ceb5ef93-7c24-4694-bcc4-fa9a1c068951=検証用アカウント\nd403e6ab-3fd2-44d0-99c2-131c3b93084a=admin\n";
-	     companylistid += "ceb5ef93-7c24-4694-bcc4-fa9a1c068951|d403e6ab-3fd2-44d0-99c2-131c3b93084a";
-	  }
-	}catch(Exception e){
-	     conn.rollback();
-	}
-  }
-	boolean isHC = (boolean)whoami.get("isHC");
-
-	String srcstr = isHC ? companylistid : "";
-	String srcalias		= isHC ?	companylist : orgid + "=me";
-	
-	String username = (String)whoami.get("display_name").toString();
-	String company	= (String)whoami.get("company_name").toString();
-
-	String appid		= isHC ?	"rrms-admin"  : "not available";
-	String appkey		= isHC ? 	"63c5cc2de4b1870b9f5bd75a8f14326e7fe4e673" : "not available";
-	String appcode		= isHC ? 	"6da16d8cb2e3387f9a3aec5345bddf57e8232150" : "not available";
-%>
+<html>
 
 <head>
 <link rel="stylesheet" type="text/css" href="/chat/20/pico.css">
@@ -408,7 +345,6 @@
 			</div>
 		
 </template>
-</body>
 
 <%@include file="/20/commonJS.jsp"%>
 <script type="text/javascript" charset="UTF-8"  src='/chat/20/axios.min.js?v=1.0'></script> 
@@ -491,3 +427,4 @@
 	listload(srcget())
 </script>
 
+</body>
