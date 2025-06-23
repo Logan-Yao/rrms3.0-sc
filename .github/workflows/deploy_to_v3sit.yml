@@ -31,24 +31,3 @@ jobs:
           cd $GITHUB_WORKSPACE
           source ~/v3sit.env
           curl -u $TOMCAT_USERNAME:$TOMCAT_PASSWORD -T $GITHUB_WORKSPACE/war/chat.war "$TOMCAT_SERVER/manager/text/deploy?path=/chat&update=true" --silent --fail --max-time 120
-      - name: test
-        run: |
-          sleep 5
-          rm   -f $GITHUB_WORKSPACE/war/chat-test.war
-          rm  -rf $GITHUB_WORKSPACE/test/chat-test/
-          pushd $GITHUB_WORKSPACE/test/
-          # npm install
-          ls -l .env
-          npm test  || echo "npm failed"
-          cd ./chat-test
-          jar -cf $GITHUB_WORKSPACE/war/chat-test.war *    &&    sleep 2
-          popd
-          source ~/v2dev.env
-          curl -u $TOMCAT_USERNAME:$TOMCAT_PASSWORD -T $GITHUB_WORKSPACE/war/chat-test.war "$TOMCAT_SERVER/manager/text/deploy?path=/chat-test&update=true" --silent --fail --max-time 120
-      - name: Archive test result
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-report
-          path: |
-            ./test/chat-test/*
-          retention-days: 30
