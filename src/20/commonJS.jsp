@@ -20,7 +20,7 @@ let net = (key, para = {}) => {
     let headset = {
         headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`     // 👈 添加这一行
+            'Authorization': 'Bearer '+token     // 添加token头
         }
     };
 

@@ -356,6 +356,7 @@
 
 
 <script>
+	let rrms_token = localStorage.getItem('token'); 
 	let bus 	= PetiteVue.reactive({
 					keys		: ['cat0', 'cat10', 'cat50', 'cat80', 'cat100', 'cat200', 'cat999'],
 					cat0		: [],
