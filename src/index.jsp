@@ -354,7 +354,6 @@
 	<%@include file="chat.js"%>
 </script>
 
-
 <script>
 	let rrms_token = localStorage.getItem('Authorization'); 
 	let bus 	= PetiteVue.reactive({
@@ -433,3 +432,4 @@
 </script>
 
 </body>
+</html>

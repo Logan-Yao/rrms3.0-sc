@@ -1,58 +1,4 @@
-﻿<%@page contentType="text/html;charset=utf-8"%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/sql" prefix="sql"%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
-
-<%@ include file="/sdsrest/inc/jdbx.jspf" %>
-<%@ include file="/sdsrest/inc/json.jspf" %>
-<%@ include file="/sdsrest/inc/jdbxLite.jspf"%>
-
-<c:if test="${(empty whoami) or (whoami.JSESSIONIDSSO ne cookie.JSESSIONIDSSO.value)}"> <c:import url="/whoami.jsp" var="whoami_out" /> </c:if>
-
-<%
-  request.setCharacterEncoding("utf-8");
-
-  String language = (String)session.getAttribute( "language" );
-  if( language== null || "".equals(language.trim())){
-    language="japanese";
-    session.setAttribute("language", language);
-  }
-  String companylist = "";
-  //获取客户一览
-  Map<String, Object> sqlParam = new LinkedHashMap <>();
-  pageContext.setAttribute( "sqlParam", sqlParam );
-  Jdbx jdbx = new Jdbx(pageContext);
-  try ( java.sql.Connection conn = jdbx.getConnection() ){
-	try{
-          conn.setAutoCommit(false);
-	  JdbxLite jdbxl = new JdbxLite( conn );
-          java.sql.ResultSet rs = jdbxl.executeQuery("SELECT concat(id,'=',name) as company FROM app.organizations", sqlParam).rs;
-	  int c = 0;
-          while(rs.next()){
-	     c++;
-	     companylist += rs.getString("company") + "\n";
-	  }
-	  if(c==0)
-	     companylist += "ceb5ef93-7c24-4694-bcc4-fa9a1c068951=検証用アカウント\nd403e6ab-3fd2-44d0-99c2-131c3b93084a=admin\n";
-	}catch(Exception e){
-	     conn.rollback();
-	}
-  }
-  Map<String,Object> whoami = (Map<String,Object>)pageContext.getAttribute("whoami", PageContext.SESSION_SCOPE);
-  String userid = (String)whoami.get("email").toString();
-  String orgid = (String)whoami.get("organization_id").toString();
-	boolean isHC = userid.toLowerCase().endsWith("@honeycomb-tr.com");
-	String username = "Your Name";
-	String company	= "test 111";
-
-	String srcalias		= isHC ?	companylist : "me"; //组织ID = 简称
-	String appid		= isHC ?	"rrms-admin"  : "not available";
-	String appkey		= isHC ? 	"63c5cc2de4b1870b9f5bd75a8f14326e7fe4e673" : "not available";
-	String appcode		= isHC ? 	"6da16d8cb2e3387f9a3aec5345bddf57e8232150" : "not available";
-
-%>
-
+﻿<html>
 
 <head>
 <link rel="stylesheet" type="text/css" href="/chat/20/pico.css">
@@ -538,7 +484,6 @@
 
 </main>
 <div class="flyhint"></div>
-</body>
 
 <%@include file="pop-window.html"%>
 
@@ -547,7 +492,7 @@
 <script type="text/javascript" charset="UTF-8"  src='/chat/20/petite-vue.iife.js'></script> 
 <script type="text/javascript" charset="UTF-8"  src='/chat/20/jquery-1.6.1.min.js'></script> 
 <script>
-	let srcalias	= `<%=srcalias%>`
+	let srcalias	= `test`
 	<%@include file="chat.js"%>
 	$(document).ready(e => e)
 </script>
@@ -589,11 +534,8 @@
 					bylist		: [
 									{id:'nishi@honeycomb-tr.com',	name:'RRMS-西隆志'},
 									{id:'chenxu@honeycomb-tr.com',	name:'RRMS-陳許'},
-									{id:'ohsawa@honeycomb-tr.com',	name:'RRMS-大澤淳'},
 									{id:'zhengyh@honeycomb-tr.com',	name:'IT-鄭葉鴻'},
 									{id:'nitl@honeycomb-tr.com',	name:'IT-倪通林'},
-									{id:'wangjm@honeycomb-tr.com',	name:'IT-王俊鳴'},
-									{id:'hayashi@honeycomb-tr.com',name:'AS-林奈穂'},
 								  ],
 					srarr		: [],
 				})
@@ -605,13 +547,12 @@
 ３．どのように操作するとその問題が起きるか、ご教示ください。
 					`.trim()
 		bus.body	= editor.innerText = str
-		//net('//select.vocabulary', {id: 'chat/tpl0'})
 	}
 
 	let chatadd		= () => { // 追加新主题
 		let chat	= bus.chat
 		chat.body	= bus.body
-		net('//chatlist-add4@chat', chat)
+		net('//chatlist-add4', chat)
 					.then(([res]) => {
 						if(!res)		return Promise.reject(alert('記録追加失敗しました。'))
 						
@@ -627,10 +568,10 @@
 	
 	let chatget		= () => { // 获取主题和所有回复。
 		let chat	= bus.chat
-		return		net('//chatlist.cid@chat', chat)
+		return		net('//chatlist.cid', chat)
 					.then(([res]) => {
 						chat		= res || {}
-						return		res ? net('//chatreply.cid.desc@chat', chat)	: Promise.reject('no chat found.')
+						return		res ? net('//chatreply.cid.desc', chat)	: Promise.reject('no chat found.')
 					})
 					.then(rows => {
 						chat.files		= jpar(chat.files || '[]')
@@ -647,14 +588,14 @@
 	}
 	
 	let chatupdate	= () => { // 更新 basetag, tags, links, ...
-		return net('//chat-update-admin3@chat', bus.chat)
+		return net('//chat-update-admin3', bus.chat)
 					.then(count => {
 						if(count != 1) return alert('更新失敗しました。')
 					})
 	}
 
 	let chatupdate3	= () => { // 更新 state, deadline, complete
-		net('//chat-update-common@chat', bus.chat)
+		net('//chat-update-common', bus.chat)
 					.then(count => {
 						if(count != 1) return alert('更新失敗しました。')
 					})
@@ -670,7 +611,7 @@
 									}
 						let files	= bus.files.concat(bus.pastefiles)
 
-						net('i/chat-reply@chat', tar)
+						net('chat-reply', tar)
 									.then(rid => {
 										if(rid == 0)	return Promise.reject(alert('コメント追加失敗しました。'))
 										
@@ -712,7 +653,7 @@
 						return		Promise.all(arr)
 									.then(files => {
 										let upload	= (done, file) => done
-													.then(() => net('i/chatfile-add@chat', file)
+													.then(() => net('chatfile-add', file)
 														.then(id => ids.push(id))
 													)
 										return		files.reduce(upload, Promise.resolve())
@@ -777,7 +718,7 @@
 	let filedown	= (event, row, file) => { // 下载附件
 						event.preventDefault()
 						let {base64blob, blobsave} = filegear
-						net('//chatfile.id@chat', {id: file.id})
+						net('//chatfile.id', {id: file.id})
 									.then(rows => {
 										let row			= rows[0]
 										if(!row)	return alert('ファイルは存在しません')
@@ -787,7 +728,7 @@
 					}
 	
 	let filedel		= () => { // 删除附件
-						net('//chatfile.del@chat', {})
+						net('//chatfile.del', {})
 									.then(rows => {
 										bus.list	= rows
 									})
@@ -809,7 +750,7 @@
 	
 	let draftload	= () => {
 						let {cid, src} = bus.chat
-						let netres	= !cid || cid == 'new' ? Promise.resolve([]) : net('//chatdraft.cid@chat', {cid, src})
+						let netres	= !cid || cid == 'new' ? Promise.resolve([]) : net('//chatdraft.cid', {cid, src})
 						return	netres.then(rows => {
 									if(rows.length != 1)	return
 									
@@ -826,7 +767,7 @@
 						if(clear)	body = ''
 						if(body === bodyold)	return
 						
-						return	net('//chatdraft-add@chat', {cid, src, body})
+						return	net('//chatdraft-add', {cid, src, body})
 								.then(() => bus.bodyold	= body)
 								.catch(err => ci(err))
 					}
@@ -839,7 +780,7 @@
 					}
 	
 	let readchg		= () => {
-						net('//chat-read.update@chat', bus.chat)
+						net('//chat-read.update', bus.chat)
 						.then(count => {
 							ci(count)
 							
@@ -865,11 +806,11 @@
 						//title:
 						//body:
 						//code:4436ad11b0105c03876dd50160cf13e6eada2413
-						let appid  = "<%=appid%>";
-						let appkey = "<%=appkey%>";
+						let appid  = "";
+						let appkey = "";
 						let title = "RRMSSC-"+ rowidstr(bus.chat) + "-" + bus.chat.title;
 						let body = bus.chat.body;
-						let code = "<%=appcode%>";
+						let code = "";
 						let obj = {
 							appid : appid,
 							appkey: appkey,
@@ -888,10 +829,10 @@
 					}
 					
 	let newcomment		= (item) => {
-						let appid  = "<%=appid%>";
-						let appkey = "<%=appkey%>";
+						let appid  = "";
+						let appkey = "";
 						let title = "RRMSSC-"+ rowidstr(bus.chat) + "-" + bus.chat.title;
-						let code = "<%=appcode%>";
+						let code = "";
 						let obj = {
 							appid : appid,
 							appkey: appkey,
@@ -931,3 +872,6 @@
 	.then(() => draftload())
 	
 </script>
+
+</body>
+</html>
