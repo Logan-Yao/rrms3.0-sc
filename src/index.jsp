@@ -390,7 +390,9 @@
 //						if(para 	== location.search) return 
 //						history.pushState({}, '', location.pathname + '?' + para)
 //					}
-					)
+					).catch(err => {
+						console.error('Caught error:', err);  // 捕捉到 内部或解析失败
+					})
 	}
 	
 	let listfilter	= (keyword = '') => {
