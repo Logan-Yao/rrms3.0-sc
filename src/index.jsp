@@ -366,7 +366,7 @@
 					cat200		: [],
 					cat999		: [],
 					src			: '',
-					srcarr		: ['', ...'<%=srcstr%>'.split('|').filter(e => e)],
+					srcarr		: ['', ...'test1|test2'.split('|').filter(e => e)], //要从后端获取结果
 					keyword		: '',
 				})
 				
