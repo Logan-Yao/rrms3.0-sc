@@ -99,10 +99,10 @@ function dt(s='') {
 									},
 					}
 
-	let userid 		= '<%=userid%>'
-	let orgid 		= '<%=orgid%>'
-	let username	= '<%=username%>'
-	let company		= '<%=company%>'
+	let userid 		= 'test' //要从后端获取
+	let orgid 		= '1234' //要从后端获取
+	let username	= 'テスト' //要从后端获取
+	let company		= 'ハニカム' //要从后端获取
 	let BASEtags	= {failed: '障害', defect: '不具合', improve:'改善', newone: '新規要望'}
 	
 let filegear = {
@@ -194,7 +194,7 @@ let filegear = {
 						setTimeout(() => window.open(bus.urls[uid], "_blank"), 0)
 					}
 	
-	let isHC		= () => <%=isHC%>
+	let isHC		= () => yes //要从后端获取
 
 	
 	let srcshow		= src => {

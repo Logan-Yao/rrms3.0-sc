@@ -350,7 +350,7 @@
 <script type="text/javascript" charset="UTF-8"  src='/chat/20/axios.min.js?v=1.0'></script> 
 <script type="text/javascript" charset="UTF-8"  src='/chat/20/petite-vue.iife.js'></script> 
 <script>
-	let srcalias	= `<%=srcalias%>`
+	let srcalias	= `test`
 	<%@include file="chat.js"%>
 </script>
 
