@@ -1,11 +1,10 @@
 <script>
 let net = (key, para = {}) => {
-    let store_sql_url = '/api/customer/rest/stored';
-    let sqlins        = '/api/customer/rest/merge';
+    let stored_sql = '/api/customer/rest/stored';
+    let sql_ins    = '/api/customer/rest/merge';
 
     // 构造 sqlId
-    let sqlId = key.startsWith('//') ? key.slice(2) :
-                key.replace('$$', sqlins);
+    let sqlId = key.startsWith('//') || key.startsWith('$$') ? key.slice(2) : key;
 
     // 最终发送数据
     let sdata = {
@@ -15,7 +14,8 @@ let net = (key, para = {}) => {
 
     // 可选：发送请求（根据你的实际请求方式使用 fetch/axios 等）
 	// 获取 token（你可以根据实际情况改为从 cookie、sessionStorage、全局变量等获取）
-    const token = localStorage.getItem('Authorization')
+	let rawToken = localStorage.getItem('Authorization') || '';
+    const token = rawToken.startsWith('Bearer ') ? rawToken : 'Bearer ' + rawToken;
     // 设置请求头（含 token）
     let headset = {
         headers: {
@@ -24,10 +24,9 @@ let net = (key, para = {}) => {
         }
     };
 
-    return        axios.post(sdata.uri, sdata.json, headset)
+    return        axios.post(key.startsWith('$$') ? sql_ins : stored_sql, sdata, headset)
                 .then(resp => {
                     if(!resp.data.success) return Promise.reject({sql: resp.data.error})
-                    if(isins)		return resp.data?.data?.[0]?.id
                     
                     let data		= resp.data.data
                     if(!data)		return resp.data.LAST_INSERT_ID || resp.data.rowCount
