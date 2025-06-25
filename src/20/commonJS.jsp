@@ -1,53 +1,55 @@
 <script>
 let net = (key, para = {}) => {
     let stored_sql = '/api/customer/rest/stored';
-    let sql_ins    = '/api/customer/rest/merge';
+    let sql_ins = '/api/customer/rest/merge';
 
-    // 构造 sqlId
     let sqlId = key.startsWith('//') || key.startsWith('$$') ? key.slice(2) : key;
 
-    // 最终发送数据
     let sdata = {
         sqlId: sqlId,
         params: para
     };
 
-    // 可选：发送请求（根据你的实际请求方式使用 fetch/axios 等）
-	// 获取 token（你可以根据实际情况改为从 cookie、sessionStorage、全局变量等获取）
-	let rawToken = localStorage.getItem('Authorization') || '';
+    let rawToken = localStorage.getItem('Authorization') || '';
     const token = rawToken.startsWith('Bearer ') ? rawToken : 'Bearer ' + rawToken;
-    // 设置请求头（含 token）
+
     let headset = {
         headers: {
             'Content-Type': 'application/json',
-            'Authorization': token     // 添加token头
+            'Authorization': token
         }
     };
 
-    return        axios.post(key.startsWith('$$') ? sql_ins : stored_sql, sdata, headset)
-                .then(resp => {
-                    if(!resp.data.success) return Promise.reject({sql: resp.data.error})
-                    
-                    let data		= resp.data
-                    if(!data)		return resp.data.LAST_INSERT_ID || resp.data.rowCount
-                    
-                    return               data
-                },err=>{
-                    let status            = err.response.status
-                    if(status>500)        alert('RRMSをご利用の各事業者様'+
-　                                               '\n　現在、システムに不具合が生じております。'+
-　                                               '\n　お手数で大変恐縮でございますが、担当にまでご連絡ください。')
-                    else if(status>400)        alert('ログインお願いします。!')
-                    return                Promise.reject(err.response)
-                })
-                .catch(msg => {
-                    if(msg.sql)            alert('RRMSをご利用の各事業者様'+
-　                                               '\n　現在、システムに不具合が生じております。'+
-　                                               '\n　お手数で大変恐縮でございますが、担当にまでご連絡ください。')
-                    console.log(msg)
-                    return                Promise.reject('stoped here.')
-                })
+    return axios.post(key.startsWith('$$') ? sql_ins : stored_sql, sdata, headset)
+        .then(resp => {
+            // ✅ 根据你实际返回结构判断是否成功
+            if (resp.data.code !== 200 || resp.data.message !== 'success') {
+                return Promise.reject({ sql: resp.data.message || 'Unknown error' });
+            }
+
+            let rs = resp.data.data?.rs?.rows;
+            let rowCount = resp.data.data?.rowCount;
+
+            return {
+                rows: rs || [],
+                rowCount: rowCount || 0
+            };
+        }, err => {
+            let status = err.response?.status || 0;
+            if (status > 500)
+                alert('RRMSをご利用の各事業者様\n　現在、システムに不具合が生じております。\n　お手数で大変恐縮でございますが、担当にまでご連絡ください。');
+            else if (status > 400)
+                alert('ログインお願いします。!');
+            return Promise.reject(err.response);
+        })
+        .catch(msg => {
+            if (msg.sql)
+                alert('RRMSをご利用の各事業者様\n　現在、システムに不具合が生じております。\n　お手数で大変恐縮でございますが、担当にまでご連絡ください。');
+            console.log(msg);
+            return Promise.reject('stopped here.');
+        });
 }
+
 // dt() 自定义日期函数
 	function date(s='') {
 		var o= {}, d=new Date()
