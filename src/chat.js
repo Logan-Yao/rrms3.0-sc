@@ -194,7 +194,7 @@ let filegear = {
 						setTimeout(() => window.open(bus.urls[uid], "_blank"), 0)
 					}
 	
-	let isHC		= () => true //要从后端获取
+	let isHC = () =>net('//user-role', {}).then(r => r.rows?.length ? r.rows[0].is_admin === 1 : false); //要从后端获取
 
 	
 	let srcshow		= src => {
