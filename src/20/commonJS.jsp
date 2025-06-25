@@ -22,7 +22,6 @@ let net = (key, para = {}) => {
 
     return axios.post(key.startsWith('$$') ? sql_ins : stored_sql, sdata, headset)
         .then(resp => {
-            // ✅ 根据你实际返回结构判断是否成功
             if (resp.data.code !== 200 || resp.data.message !== 'success') {
                 return Promise.reject({ sql: resp.data.message || 'Unknown error' });
             }
@@ -30,10 +29,7 @@ let net = (key, para = {}) => {
             let rs = resp.data.data?.rs?.rows;
             let rowCount = resp.data.data?.rowCount;
 
-            return {
-                rows: rs || [],
-                rowCount: rowCount || 0
-            };
+            return rs;
         }, err => {
             let status = err.response?.status || 0;
             if (status > 500)
