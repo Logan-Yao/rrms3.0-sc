@@ -194,19 +194,19 @@ let filegear = {
 						setTimeout(() => window.open(bus.urls[uid], "_blank"), 0)
 					}
 	
-	let isHC = () =>net('//user-role', {}).then(r => r.rows?.length ? r.rows[0].is_admin === 1 : false); //要从后端获取
+	let isHC = () => net('//user-role', {}).then(r => r.rows?.length ? r.rows[0].is_admin === true : false);
 
-	
-	let srcshow		= src => {
-						if(!isHC())	return company;
-						
-						let arr = (srcalias|| '').split('\n')
-								.filter(e => e.trim())
-								.map(e => e.split('=').map(e => e.trim()) )
-						let res	= arr.find(row => row[0] == src)
-						
-						return	res ? res[1] : src
-					}
+	let srcshow = async src => {
+		if (!(await isHC())) return company;
+					
+		let arr = (srcalias || '').split('\n')
+			.filter(e => e.trim())
+			.map(e => e.split('=').map(e => e.trim()));
+					
+		let res = arr.find(row => row[0] == src);
+					
+		return res ? res[1] : src;
+	};
 					
 	let rowidstr	= row =>{
 						let {src, cid} = row

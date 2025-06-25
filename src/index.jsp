@@ -339,7 +339,7 @@
 				<span v-for="tag in s2arr(row.tags)">{{tag}}</span>
 			</div>
 		
-			<div class="links"@click.stop="" v-if="isHC()">
+			<div class="links"@click.stop="" v-if="isHCFlag">
 				<span style="color: #000" v-if="row.links">リンク：</span>
 				<span v-html="linkshow(row.links)"></span>
 			</div>
@@ -368,8 +368,12 @@
 					src			: '',
 					srcarr		: ['', ...'test1|test2'.split('|').filter(e => e)], //要从后端获取结果
 					keyword		: '',
+					isHCFlag	: false,
 				})
-				
+	isHC().then(flag => {
+		bus.isHCFlag = flag;
+	});
+
 	let listload	= (src = '') => {
 		bus.src		= src
 		return net('//chatlist.allWithReply',{src}
@@ -410,10 +414,10 @@
 		return		arr
 	}
 	
-	let linkget		= (row) => {
-		let src		= isHC() ? '&src=' + row.src : '' 
-		return 		'chat.jsp?cid=' + row.cid + src
-	}
+	let linkget = async (row) => {
+		let src = isHCFlag ? '&src=' + row.src : '';
+		return 'chat.jsp?cid=' + row.cid + src;
+	};
 
 	let tagDisplay	= () => {
 		  const button = document.querySelector('.toggle-button');
