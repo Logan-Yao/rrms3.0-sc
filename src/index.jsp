@@ -428,6 +428,7 @@
 	}
 	
 	// 初始化
+	if(!rrms_token) location.href='/';
 	PetiteVue.createApp().mount("#main");
 	listload(srcget())
 	isHC().then(flag => {
