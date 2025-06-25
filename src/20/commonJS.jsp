@@ -28,10 +28,9 @@ let net = (key, para = {}) => {
                 .then(resp => {
                     if(!resp.data.success) return Promise.reject({sql: resp.data.error})
                     
-                    let data		= resp.data.data
+                    let data		= resp.data
                     if(!data)		return resp.data.LAST_INSERT_ID || resp.data.rowCount
                     
-                    data.forEach(row => row.src = row.organization_id)
                     return               data
                 },err=>{
                     let status            = err.response.status
