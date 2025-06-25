@@ -178,12 +178,12 @@
 			<a href="/chat/" target="_blank" style="font-size: 28px;">RRMSサポートセンター</a>
 		</span>
 		<button @click="open('chat.jsp?cid=new&src=' + bus.src, '_blank')" class="outline" style="margin:0 10px ; width: 100px; display: inline-block">新規＋</button>
-		<div class="src-filter" v-if="bus.srcarr.length > 1">
+		<div class="src-filter" v-if="bus.isHCFlag">
 			<select @change="listload(bus.src)" v-model="bus.src" class="compact">
 				<option v-for="src in bus.srcarr" :value="src">{{srcshow(src) || '全体'}}</option>
 			</select>
 		</div>
-		<div class="src-filter" style="right:0;" v-if="bus.srcarr.length > 1">
+		<div class="src-filter" style="right:0;" v-if="bus.isHCFlag">
 			<input type="text" placeholder="タイトルを検索する" style="    width: 600;
 			    margin: 0 20;
 			    padding: 10;
@@ -370,9 +370,6 @@
 					keyword		: '',
 					isHCFlag	: false,
 				})
-	isHC().then(flag => {
-		bus.isHCFlag = flag;
-	});
 
 	let listload	= (src = '') => {
 		bus.src		= src
@@ -433,6 +430,9 @@
 	// 初始化
 	PetiteVue.createApp().mount("#main");
 	listload(srcget())
+	isHC().then(flag => {
+		bus.isHCFlag = flag;
+	});
 </script>
 
 </body>
