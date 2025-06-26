@@ -82,8 +82,19 @@ function dt(s='') {
 									]
 									.filter(e => e).join('/')
 					}
+	let datefix2 	= datetime => { //时间戳 -> YYYY-MM-DD
+		if (!datetime) return '';
+									  
+		let ts = typeof datetime === 'string' ? parseInt(datetime) : datetime;
+		let date = new Date(ts);
+									  
+		const pad = n => n.toString().padStart(2, '0');
+									  
+		return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate())
+			 + ' ' + pad(date.getHours()) + ':' + pad(date.getMinutes()) + ':' + pad(date.getSeconds());
+	}				
 
-	let timefix 	= datetime => {
+	let timefix 	= datetime => { //时间戳 -> YYYY-MM-DD hh:mm:ss
 		if (!datetime) return '';
 					  
 		let ts = typeof datetime === 'string' ? parseInt(datetime) : datetime;

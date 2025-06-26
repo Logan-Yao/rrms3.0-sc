@@ -612,14 +612,14 @@
 						let files	= bus.files.concat(bus.pastefiles)
 
 						net('chat-reply', tar)
-									.then(rid => {
-										if(rid == 0)	return Promise.reject(alert('コメント追加失敗しました。'))
+									.then(row => {
+										if(row.length == 0)	return Promise.reject(alert('コメント追加失敗しました。'))
 										
-										tar.rid		= rid
+										tar.rid		= row[0].chat_insert
 										if(!files.length)	return []
 										
 										
-										return		fileupload(rid, files)
+										return		fileupload(tar.rid, files)
 									})
 									.then(ids => {
 										bus.body	= editor.innerHTML = ''
