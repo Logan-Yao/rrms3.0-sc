@@ -197,7 +197,7 @@
 		</div>
 		<div class="grid3">
 			<div class="w-100">完了希望日：</div>
-			<input type="date" v-model="bus.chat.deadline" :min="dt().ymd" onfocus="this.showPicker && showPicker()">
+			<input type="date" v-model="timefix(bus.chat.deadline)" :min="dt().ymd" onfocus="this.showPicker && showPicker()">
 		</div>
 	</div>
 	<div v-else>
@@ -225,9 +225,9 @@
 				<i></i>
 				<div>
 					<span>完了希望日：</span>
-					<input type="date" v-model="bus.chat.deadline" @change="chatupdate3()" :min="dt().ymd" style="margin-bottom: 0" onfocus="this.showPicker && showPicker()">
+					<input type="date" v-model="timefix(bus.chat.deadline)" @change="chatupdate3()" :min="dt().ymd" style="margin-bottom: 0" onfocus="this.showPicker && showPicker()">
 					<span>納品予定日：</span>
-					<input type="date" v-model="bus.chat.schedule" @change="chatupdate()" :min="dt().ymd" style="margin-bottom: 0" onfocus="this.showPicker && showPicker()" :disabled="!bus.isHCFlag">
+					<input type="date" v-model="timefix(bus.chat.schedule)" @change="chatupdate()" :min="dt().ymd" style="margin-bottom: 0" onfocus="this.showPicker && showPicker()" :disabled="!bus.isHCFlag">
 					<!--<span>進捗：-->
 						<!--<select class="compact" v-model="bus.chat.complete" @change="chatupdate3()">-->
 							<!--<option v-for="num in '10,20,30,40,50,60,70,80,90'.split(',')">{{num}}%</option>-->
