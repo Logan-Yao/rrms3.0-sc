@@ -409,10 +409,11 @@
 		return		arr
 	}
 	
-	let linkget = async (row) => {
-		let src = bus.isHCFlag ? '&src=' + row.src : '';
-		return 'chat.jsp?cid=' + row.cid + src;
-	};
+	let linkget		= (row) => {
+		let src		= location.hostname.split('.')[0]
+		src			= src == 'localhost' || src.includes('admin')	? '&src=' + row.src : '' 
+		return 		'chat.jsp?cid=' + row.cid + src
+	}
 
 	let tagDisplay	= () => {
 		  const button = document.querySelector('.toggle-button');
