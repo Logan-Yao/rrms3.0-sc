@@ -339,7 +339,7 @@
 				<span v-for="tag in s2arr(row.tags)">{{tag}}</span>
 			</div>
 		
-			<div class="links"@click.stop="" v-if="isHCFlag">
+			<div class="links"@click.stop="" v-if="bus.isHCFlag">
 				<span style="color: #000" v-if="row.links">リンク：</span>
 				<span v-html="linkshow(row.links)"></span>
 			</div>
@@ -410,7 +410,7 @@
 	}
 	
 	let linkget = async (row) => {
-		let src = isHCFlag ? '&src=' + row.src : '';
+		let src = bus.isHCFlag ? '&src=' + row.src : '';
 		return 'chat.jsp?cid=' + row.cid + src;
 	};
 

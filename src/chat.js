@@ -83,7 +83,7 @@ function dt(s='') {
 									.filter(e => e).join('/')
 					}
 
-	let timefix = function(datetime) {
+	let timefix 	= datetime => {
 		if (!datetime) return '';
 					  
 		let ts = typeof datetime === 'string' ? parseInt(datetime) : datetime;
@@ -93,7 +93,7 @@ function dt(s='') {
 					  
 		return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate())
 			 + ' ' + pad(date.getHours()) + ':' + pad(date.getMinutes()) + ':' + pad(date.getSeconds());
-	};
+	}
 					  
 
 	let stateset	= {
