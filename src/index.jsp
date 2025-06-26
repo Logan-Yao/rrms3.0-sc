@@ -350,7 +350,6 @@
 <script type="text/javascript" charset="UTF-8"  src='/chat/20/axios.min.js?v=1.0'></script> 
 <script type="text/javascript" charset="UTF-8"  src='/chat/20/petite-vue.iife.js'></script> 
 <script>
-	let srcalias	= `test`
 	<%@include file="chat.js"%>
 </script>
 
@@ -365,7 +364,7 @@
 					cat200		: [],
 					cat999		: [],
 					src			: '',
-					srcarr		: ['', ...'test1|test2'.split('|').filter(e => e)], //要从后端获取结果
+					srcarr		: [],
 					keyword		: '',
 					isHCFlag	: false,
 				})
@@ -431,6 +430,10 @@
 	listload(srcget())
 	isHC().then(flag => {
 		bus.isHCFlag = flag;
+		return net('//tenants-list',{}
+			).then(r=>{
+				bus.srcarr = r.map(e=>e.src)
+			})
 	});
 </script>
 

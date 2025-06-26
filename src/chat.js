@@ -100,11 +100,12 @@ function dt(s='') {
 										return		found[key] || ''
 									},
 					}
-
-	let userid 		= 'test' //要从后端获取
-	let orgid 		= '1234' //要从后端获取
-	let username	= 'テスト' //要从后端获取
-	let company		= 'ハニカム' //要从后端获取
+	let companyinfo	= JSON.parse(localStorage.companyInfo);
+	let userinfo	= JSON.parse(localStorage.loginInfo);
+	let userid 		= userinfo?.email || '';
+	let username	= userinfo?.name  || '';
+	let company		= companyinfo?.showName || '';
+	let srcalias	= '';
 	let BASEtags	= {failed: '障害', defect: '不具合', improve:'改善', newone: '新規要望'}
 	
 let filegear = {

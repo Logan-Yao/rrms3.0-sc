@@ -492,7 +492,6 @@
 <script type="text/javascript" charset="UTF-8"  src='/chat/20/petite-vue.iife.js'></script> 
 <script type="text/javascript" charset="UTF-8"  src='/chat/20/jquery-1.6.1.min.js'></script> 
 <script>
-	let srcalias	= `test`
 	<%@include file="chat.js"%>
 	$(document).ready(e => e)
 </script>
@@ -737,7 +736,7 @@
 	let urlchk		= () => {
 						let {chat}	= bus
 						let host	= location.hostname == 'localhost' ? 'admin2' : location.hostname.split('.')[0]
-						chat.src	= qvar().src || orgid
+						chat.src	= qvar().src || 'Unrecognizable';
 						let cid		= chat.cid = chat.cid || qvar().cid || 'new'
 						document.title	= 'RRMSサポート #' + cid
 						
