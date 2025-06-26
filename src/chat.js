@@ -27,6 +27,8 @@
 					: def 
 				, base || {})
 
+	let rrms_token = localStorage.getItem('Authorization'); 
+	if(!rrms_token) location.href='/';
 // dt() 自定义日期函数
 function dt(s='') {
 	let d = new Date(s)
