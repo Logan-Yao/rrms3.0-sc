@@ -227,7 +227,7 @@
 					<span>完了希望日：</span>
 					<input type="date" v-model="bus.chat.deadline" @change="chatupdate3()" :min="dt().ymd" style="margin-bottom: 0" onfocus="this.showPicker && showPicker()">
 					<span>納品予定日：</span>
-					<input type="date" v-model="bus.chat.schedule" @change="chatupdate()" :min="dt().ymd" style="margin-bottom: 0" onfocus="this.showPicker && showPicker()" :disabled="!isHC()">
+					<input type="date" v-model="bus.chat.schedule" @change="chatupdate()" :min="dt().ymd" style="margin-bottom: 0" onfocus="this.showPicker && showPicker()" :disabled="!bus.isHCFlag">
 					<!--<span>進捗：-->
 						<!--<select class="compact" v-model="bus.chat.complete" @change="chatupdate3()">-->
 							<!--<option v-for="num in '10,20,30,40,50,60,70,80,90'.split(',')">{{num}}%</option>-->
@@ -263,7 +263,7 @@
 					</span>
 				</div>
 			</div>
-			<div v-if="isHC()" class="dock">
+			<div v-if="bus.isHCFlag" class="dock">
 				<div class="grid3" style="align-items: center;">
 					<b>ハニカム専用</b>
 					<div>
@@ -441,7 +441,7 @@
 						<span style="color: #999;" @click="clippaste(rowidstr(bus.chat) + '/' + timefix(row.created_at))">
 							&nbsp;  {{timefix(row.created_at)}}
 						</span>
-						<div v-if="isHC()">
+						<div v-if="bus.isHCFlag">
 							<select v-model="row.sr" style="margin: 0;
 							    height: 40px;
 							    width: 160px;
@@ -537,6 +537,7 @@
 									{id:'nitl@honeycomb-tr.com',	name:'IT-倪通林'},
 								  ],
 					srarr		: [],
+					isHCFlag	: false,
 				})
 
 	let tpladd		= () => {
@@ -736,7 +737,7 @@
 	let urlchk		= () => {
 						let {chat}	= bus
 						let host	= location.hostname == 'localhost' ? 'admin2' : location.hostname.split('.')[0]
-						chat.src	= qvar().src || 'Unrecognizable';
+						chat.src	= qvar().src || location.host.replace('.hcrrms.com','');
 						let cid		= chat.cid = chat.cid || qvar().cid || 'new'
 						document.title	= 'RRMSサポート #' + cid
 						
@@ -869,7 +870,7 @@
 	PetiteVue.createApp().mount("#main");
 	urlchk()
 	.then(() => draftload())
-	
+	isHC().then(flag => bus.isHCFlag = flag);
 </script>
 
 </body>
