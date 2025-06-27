@@ -655,7 +655,7 @@
 									.then(files => {
 										let upload	= (done, file) => done
 													.then(() => net('chatfile-add', file)
-														.then(id => ids.push(id))
+														.then(row => ids.push(row[0].insert_chatfile))
 													)
 										return		files.reduce(upload, Promise.resolve())
 													.then(() => ids)
