@@ -433,7 +433,7 @@
 		bus.isHCFlag = flag;
 		return net('//tenants-list',{}
 			).then(r=>{
-				bus.srcarr = r.map(e=>e.src)
+				bus.srcarr = ['', ...r.map(e=>e.src)]
 			})
 	});
 </script>

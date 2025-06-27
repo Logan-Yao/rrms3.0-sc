@@ -501,7 +501,7 @@
 					chat		: {
 									title		: '', 
 									body		: '', 
-									deadline	: null, 
+									deadline	: '', 
 									schedule	: dt(dt().ts + 1000*3600*24 * 7).ymd, // デフォルトで、起票日の1週間後
 									created_by 	: '', 
 									tags		: '',
