@@ -615,7 +615,7 @@
 									.then(row => {
 										if(row.length == 0)	return Promise.reject(alert('コメント追加失敗しました。'))
 										
-										tar.rid		= row[0].chat_insert
+										tar.rid		= row[0].insert_chat
 										if(!files.length)	return []
 										
 										
