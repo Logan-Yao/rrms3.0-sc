@@ -580,7 +580,7 @@
 			bus.isFavorited = true;
 			axios.post('/api/customer/favorite',{
 				"targetType": 3,
-				"name": '#'bus.chat.cid + '-' + bus.chat.title,
+				"name": '#' + bus.chat.cid + '-' + bus.chat.title,
 				"target": "/chat/chat.jsp?cid="+bus.chat.cid,
 				"describe": ""
 			},getheadset())
@@ -911,7 +911,7 @@
 	isHC().then(flag => bus.isHCFlag = flag);
 	net('//user_favorite',{
 		type: 4,
-		name: '#'bus.chat.cid + '-' + bus.chat.title
+		name: '#' + bus.chat.cid + '-' + bus.chat.title
 	}).then(r=>{ 
 		bus.isFavorited = r.length>0
 		bus.favoritedid = bus.isFavorited ? r[0].id : ''
