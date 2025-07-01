@@ -221,6 +221,23 @@
 							{{row.text}}
 						</option>
 					</select>
+					<svg
+						width="30"
+						height="28"
+						viewBox="0 0 24 24"
+						class="star-svg"
+						@click="toggleFavorite"
+						>
+						<path
+							:fill="isFavorited ? '#3399ff' : '#ffffff'"
+							stroke="#3399ff"
+							stroke-width="2"
+							stroke-linejoin="round"
+							stroke-linecap="round"
+							d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2
+							9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
+						/>
+					</svg>
 				</div>
 				<i></i>
 				<div>
@@ -538,6 +555,7 @@
 								  ],
 					srarr		: [],
 					isHCFlag	: false,
+					isFavorited	: false,
 				})
 
 	let tpladd		= () => {
@@ -548,7 +566,9 @@
 					`.trim()
 		bus.body	= editor.innerText = str
 	}
-
+    let toggleFavorite = () => {
+    	bus.isFavorited = !bus.isFavorited;
+  	}
 	let chatadd		= () => { // 追加新主题
 		let chat	= bus.chat
 		chat.body	= bus.body
