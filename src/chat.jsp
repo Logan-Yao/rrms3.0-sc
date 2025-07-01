@@ -624,7 +624,7 @@
 					})
 					.then(()=>{
 						net('//user_favorite',{
-							type: 4,
+							type: 3,
 							name: '#' + bus.chat.cid + '-' + bus.chat.title
 						}).then(r=>{ 
 							bus.isFavorited = r.length>0
