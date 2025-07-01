@@ -556,6 +556,7 @@
 					srarr		: [],
 					isHCFlag	: false,
 					isFavorited	: false,
+					favoritedid	: '',
 				})
 
 	let tpladd		= () => {
@@ -567,13 +568,19 @@
 		bus.body	= editor.innerText = str
 	}
     let toggleFavorite = () => {
-    	if(bus.isFavorited)
+    	if (bus.isFavorited) {
 			bus.isFavorited = false;
-		else {
+			axios.delete('/api/customer/favorite', {
+				data: {
+				ids: [bus.favoritedid]
+				},
+				...getheadset()
+			});
+		} else {
 			bus.isFavorited = true;
 			axios.post('/api/customer/favorite',{
 				"targetType": 3,
-				"name": bus.chat.title,
+				"name": '#'bus.chat.cid + '-' + bus.chat.title,
 				"target": "/chat/chat.jsp?cid="+bus.chat.cid,
 				"describe": ""
 			},getheadset())
@@ -902,6 +909,14 @@
 	urlchk()
 	.then(() => draftload())
 	isHC().then(flag => bus.isHCFlag = flag);
+	net('//user_favorite',{
+		type: 4,
+		name: '#'bus.chat.cid + '-' + bus.chat.title
+	}).then(r=>{ 
+		bus.isFavorited = r.length>0
+		bus.favoritedid = bus.isFavorited ? r[0].id : ''
+		return bus.favoritedid;
+	})
 </script>
 
 </body>
