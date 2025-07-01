@@ -567,7 +567,17 @@
 		bus.body	= editor.innerText = str
 	}
     let toggleFavorite = () => {
-    	bus.isFavorited = !bus.isFavorited;
+    	if(bus.isFavorited)
+			bus.isFavorited = false;
+		else {
+			bus.isFavorited = true;
+			axios('/api/customer/favorite',{
+				"targetType": 3,
+				"name": bus.chat.title,
+				"target": "/chat/chat.jsp?cid="+bus.chat.cid,
+				"describe": ""
+			})
+		}
   	}
 	let chatadd		= () => { // 追加新主题
 		let chat	= bus.chat
