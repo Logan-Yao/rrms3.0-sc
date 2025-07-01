@@ -572,7 +572,7 @@
 			bus.isFavorited = false;
 			axios.delete('/api/customer/favorite', {
 				data: {
-				ids: [bus.favoritedid]
+				ids: [bus.favoritedid.toString()]
 				},
 				...getheadset()
 			});
