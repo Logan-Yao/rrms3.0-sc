@@ -622,6 +622,16 @@
 						rows.forEach(row => row.files = jpar(row.files || '[]'))
 						rows.forEach(row => row.sr = bus.srarr.length>0 ? bus.srarr[0] : '')
 					})
+					.then(()=>{
+						net('//user_favorite',{
+							type: 4,
+							name: '#' + bus.chat.cid + '-' + bus.chat.title
+						}).then(r=>{ 
+							bus.isFavorited = r.length>0
+							bus.favoritedid = bus.isFavorited ? r[0].id : ''
+							return bus.favoritedid;
+						})
+					})
 	}
 	
 	let chatupdate	= () => { // 更新 basetag, tags, links, ...
@@ -909,14 +919,6 @@
 	urlchk()
 	.then(() => draftload())
 	isHC().then(flag => bus.isHCFlag = flag);
-	net('//user_favorite',{
-		type: 4,
-		name: '#' + bus.chat.cid + '-' + bus.chat.title
-	}).then(r=>{ 
-		bus.isFavorited = r.length>0
-		bus.favoritedid = bus.isFavorited ? r[0].id : ''
-		return bus.favoritedid;
-	})
 </script>
 
 </body>
