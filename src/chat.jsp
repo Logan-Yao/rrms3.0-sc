@@ -229,7 +229,7 @@
 						@click="toggleFavorite"
 						>
 						<path
-							:fill="isFavorited ? '#3399ff' : '#ffffff'"
+							:fill="bus.isFavorited ? '#3399ff' : '#ffffff'"
 							stroke="#3399ff"
 							stroke-width="2"
 							stroke-linejoin="round"
