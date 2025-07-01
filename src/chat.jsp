@@ -571,12 +571,12 @@
 			bus.isFavorited = false;
 		else {
 			bus.isFavorited = true;
-			axios('/api/customer/favorite',{
+			axios.post('/api/customer/favorite',{
 				"targetType": 3,
 				"name": bus.chat.title,
 				"target": "/chat/chat.jsp?cid="+bus.chat.cid,
 				"describe": ""
-			})
+			},getheadset())
 		}
   	}
 	let chatadd		= () => { // 追加新主题

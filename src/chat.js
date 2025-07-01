@@ -248,3 +248,16 @@ let filegear = {
 					.then(resp=>resp.json())
 					.then(res => res?.whoami)
 	let rx			= () => fetch('/chat/reload_stored_sql.jsp').then(resp=>resp.json()).then(res => ci(res, 'reloaded.'))
+
+	let getheadset	= () =>{
+		let rawToken = localStorage.getItem('Authorization') || '';
+    	const token = rawToken.startsWith('Bearer ') ? rawToken : 'Bearer ' + rawToken;
+
+		let headset = {
+			headers: {
+				'Content-Type': 'application/json',
+				'Authorization': token
+			}
+		};
+		return headset;
+	}
