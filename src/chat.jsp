@@ -211,7 +211,7 @@
 					<span v-else>{{(bus.chat.cid+ '').padStart(3, '0')}}</span>
 				</span>
 				
-				<span> &nbsp; {{timefix(bus.chat.created_at)}}&nbsp; に作成</span>
+				<span> &nbsp; {{bus.chat.created_at}}&nbsp; に作成</span>
 				(<b>{{userchk(bus.chat)}}</b>)
 			</div>
 			<div class="grid3">
@@ -448,7 +448,7 @@
 	<div class="replylist">
 		<div v-for="(row, rid) in bus.list">
 			<div v-if="row.body.startsWith('[[mail-log]]') && bus.maillogShow" class="log bg-eee">
-				{{row.body}} on {{timefix(row.created_at)}}
+				{{row.body}} on {{row.created_at}}
 			</div>
 			<div v-else class="grid3">
 				<div :class="char0get(row.created_by) ? 'avatar': 'avatar favicon'">{{row.created_by?.at(0)?.toUpperCase()}}</div>
@@ -456,7 +456,7 @@
 					<div class="status grid3">
 						<b>{{userchk(row)}}</b> 
 						<span style="color: #999;" @click="clippaste(rowidstr(bus.chat) + '/' + timefix(row.created_at))">
-							&nbsp;  {{timefix(row.created_at)}}
+							&nbsp;  {{row.created_at}}
 						</span>
 						<div v-if="bus.isHCFlag">
 							<select v-model="row.sr" style="margin: 0;
