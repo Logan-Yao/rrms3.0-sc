@@ -5,7 +5,7 @@
 <link rel="stylesheet" type="text/css" href="/chat/20/icon.css?v=09">
 
 <script src="/chat/20/common.js" type="text/javascript"></script>
-<title>RRMSサポート詳細</title>
+<title>RRMSサポート詳細</title> 
 <style>
 	body * { 
 		font-size: 14px;
