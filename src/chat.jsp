@@ -405,12 +405,25 @@
 				<div id="editor" @input="replychk(event)" class="detail" @paste="pastechk()" @focusout="draftchk()" contenteditable="plaintext-only" :placeholder="bus.chat.cid == 'new' ? bus.cmt.new : bus.cmt.str"></div>
 			</div>
 		</div>
-		<div style="padding-left: 40px;">
+				<div style="padding-left: 40px;">
 			<div class="grid3">
-				<label  style="display: inline-block; width: auto; border: 1px solid #999; padding: 4px 10px; border-radius: 4px; ">
-					<input type=file multiple style="display: none;" @change="filechk(event)" @click="event.target.value = ''">
-					添付ファイル
-				</label>
+			<label
+			  @dragover.prevent
+			  @dragenter.prevent
+			  @drop.prevent="handleDrop"
+			  style="display: inline-block; 
+				width: auto; 
+				border: 1px solid #999; 
+				padding: 10px 20px; 
+				border-radius: 4px; 
+				text-align: center; 
+				cursor: pointer;
+				color: #fff;
+    			background: #1095c1;"
+			>
+			  <input id="fileInput" type="file" multiple @change="filechk" style="display: none;">
+			  ファイルをドラッグ＆ドロップ または クリックで選択
+			</label>
 				<!--<i style="margin: auto 0; ">({{bus.exts.join('、')}})</i>-->
 				<i></i>
 				<button @click="bus.chat.cid == 'new' ? chatadd(): chatreply()" :disabled="!bus.body || !bus.chat.title" class="contrast outline w-100">
@@ -420,18 +433,21 @@
 			<div style="padding-left: 40px; ">
 				<div v-for="(file, fid) in bus.files" style="color: rgb(16, 149, 193);">
 					{{fid + 1}} ) {{file.alias || file.name}}
+					<a href="javascript:void(0);" @click="removeFile(fid, 'files')"><img style="padding: 0 15;height: 20;" src="/img/delete.png"></a>
 				</div>
 				<div v-for="(file, fid) in bus.pastefiles" style="color: rgb(16, 149, 193); ">
 					{{fid + 1 + bus.files.length}} ) 【ペスト】 {{file.alias || file.name}}
+					<a href="javascript:void(0);" @click="removeFile(fid, 'pastefiles')"><img style="padding: 0 15;height: 20;" src="/img/delete.png"></a>
 				</div>
 				<button v-if="bus.files.length　|| bus.pastefiles.length" @click="bus.files = [], bus.pastefiles = []" class="contrast outline w-150">
 					添付内容を削除する
 				</button>
 			</div>
 			<div>
-				※　添付ファイルは {{bus.exts.join('、')}} のいずれかをアップロードしてください。 
-				<br>&nbsp; &nbsp; &nbsp; 1ファイルは5Mbまで、同時に5ファイルまでアップロード可能です。
-				<br>&nbsp; &nbsp; &nbsp; 添付ファイルの保存期間は1カ月間です。
+				【添付ファイルに関するご注意】
+				<br>添付可能なファイル形式は、以下のいずれかとなります： {{bus.exts.join('、')}}
+				<br>1ファイルあたりの上限サイズは5MB、同時にアップロード可能なファイル数は最大5ファイルです。
+				<br>なお、アップロードされたファイルの保存期間は1カ月間となっておりますので、あらかじめご了承ください。
 			</div>
 		</div>
 		<hr>
@@ -532,6 +548,7 @@
 					reply		: '',
 					body		: '',
 					bodyold		: '',
+					isDragging	: false,
 					files		: [],
 					pastefiles	: [],
 					exts		: '.txt .pdf .docx .pptx .xlsx .png .jpg'.split(' '),
@@ -732,19 +749,53 @@
 	let filevalid	= file => file.size < 1000* 1000 * 7 
 					&& bus.exts.some(ext => file.name.endsWith(ext)) 
 	
-	let filechk		=(event) => {
-						bus.files	= []
-						let tar		= event.target
-						let files	= Array.from(tar.files)
-						
-						let err		= files.length > 5	? 'ファイル数を5 個までにしてください'
-									: files.some(e => e.size == 0)	? 'フォルダはアップロードできません'
-									: files.some(e => e.size > 5 * 1000 * 1000)	? '毎ファイルのサイズを５M以下にしてください'
-									: ''
-						if(err)		return		alert(err)
-						
-						bus.files	= files.filter(filevalid)
-					}
+	let filechk = (event) => {
+		let tar = event.target
+		let newFiles = Array.from(tar.files)
+	
+		// 合并旧文件和新文件
+		let allFiles = bus.files.concat(newFiles)
+	
+		let err = allFiles.length > 5
+			? 'ファイル数を5個までにしてください'
+			: newFiles.some(e => e.size === 0)
+			? 'フォルダはアップロードできません'
+			: newFiles.some(e => e.size > 5 * 1000 * 1000)
+			? '毎ファイルのサイズを5M以下にしてください'
+			: ''
+		if (err) return alert(err)
+		// 去重：以 name + size + lastModified 为唯一标识（防止重复添加）
+		let seen = new Set()
+		bus.files = allFiles.filter(file => {
+			let key = file.name + '_' + file.size + '_' + file.lastModified
+			if (seen.has(key)) return false
+			seen.add(key)
+			return filevalid(file)
+		})
+	}
+	
+	let triggerFileInput = (event) => {
+		if (bus.isDragging) return // 忽略由拖拽引起的点击
+			document.querySelector('#fileInput').click()
+	}
+	
+	let handleDrop = (event) => {
+		bus.isDragging = false
+		const files = event.dataTransfer.files
+		filechk({ target: { files } })
+	}
+	
+	let handleDragEnter = () => {
+		bus.isDragging = true
+	}
+	
+	let removeFile = (index, type) => {
+		if (type === 'files') {
+			bus.files.splice(index, 1)
+		} else if (type === 'pastefiles') {
+			bus.pastefiles.splice(index, 1)
+		}
+	}
 	
 	let pastechk	= () => {
 						let items	= (event.clipboardData || {}).items || []
