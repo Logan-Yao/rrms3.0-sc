@@ -598,7 +598,7 @@
 			axios.post('/api/customer/favorite',{
 				"targetType": 3,
 				"name": '#' + bus.chat.cid + '-' + bus.chat.title,
-				"target": "/chat/chat.jsp?cid="+bus.chat.cid,
+				"target": "/chat/chat.jsp?cid="+bus.chat.cid+"&src="+bus.chat.src,
 				"describe": ""
 			},getheadset())
 		}
