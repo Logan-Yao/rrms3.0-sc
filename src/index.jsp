@@ -410,9 +410,7 @@
 	}
 	
 	let linkget		= (row) => {
-		let src		= location.hostname.split('.')[0]
-		src			= src == 'localhost' || src.includes('admin')	? '&src=' + row.src : '' 
-		return 		'chat.jsp?cid=' + row.cid + src
+		return 		'chat.jsp?cid=' + row.cid + '&src=' + row.src
 	}
 
 	let tagDisplay	= () => {
