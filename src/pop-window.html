@@ -213,7 +213,14 @@
 										comtent	: body
 									}
 						
-						axios.post('/api/customer/mail/21/send', json, {headers:{'Content-Type': 'application/json'}})
+						axios.post('/api/customer/mail/21/send', json, 
+							{
+								headers: {
+									'Content-Type': 'application/json',
+									'Authorization': localStorage.getItem('Authorization')
+								}
+							}
+						)
 						.then(res => {
 							ci(res)
 							if(!res.data.success)	return Promise.reject(res.data)
