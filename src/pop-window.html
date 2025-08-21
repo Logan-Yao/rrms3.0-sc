@@ -223,8 +223,6 @@
 						)
 						.then(res => {
 							ci(res)
-							if(!res.data.success)	return Promise.reject(res.data)
-							
 							let tar	= {
 										cid			: bus.chat.cid,
 										src			: bus.chat.src,
