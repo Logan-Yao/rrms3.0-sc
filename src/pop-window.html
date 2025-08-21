@@ -222,7 +222,7 @@
 							}
 						)
 						.then(res => {
-							ci(res)
+							ci(res)						
 							let tar	= {
 										cid			: bus.chat.cid,
 										src			: bus.chat.src,
@@ -241,7 +241,6 @@
 								alert('送信済み！')
 								bus.popup	= 0
 							})
-							.catch(err => )
 						})
 						.catch(err => {
 							ci(err)
