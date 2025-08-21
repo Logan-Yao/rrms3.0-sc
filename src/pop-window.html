@@ -204,15 +204,16 @@
 	let mailsend	= () => {
 						let {to, cc, bcc, body, subject, name}	= bus.mail
 						let json	= {
+									
+  										templateId	:"0",
 										to			,
 										cc			: (cc || '').split('; ').filter(e => e),
 										bcc			,
 										subject		,
-										htmlbody	: body,
-										"from"		:"support@hcrrms.com",
+										comtent	: body
 									}
 						
-						axios.post('/chat/sdsrest/pub/email/send.jsp', json, {headers:{'Content-Type': 'application/json'}})
+						axios.post('/mail/21/send', json, {headers:{'Content-Type': 'application/json'}})
 						.then(res => {
 							ci(res)
 							if(!res.data.success)	return Promise.reject(res.data)
@@ -222,8 +223,10 @@
 										src			: bus.chat.src,
 										body		: '[[mail-log]] 更新のお知らせメール：' 
 													+ name + '様('+ to + ') に送信済み。',
+										created_by	: userid,
+										created_at	: dt().datetime,
 									}
-							net('i/chat-reply', tar)
+							net('chat-reply', tar)
 							.then(rid => {
 								tar.rid			= rid
 								tar.CreateBy	= userid
