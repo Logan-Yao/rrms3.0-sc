@@ -128,11 +128,11 @@
 						.then(rows => {
 							if(rows.length != 1) 	return
 							
-							let {bcc, MsgJ, Name}	= rows[0]
+							let {bcc, subject, content}	= rows[0]
 							let {src, cid}	= bus.chat
 							src			= (src || '').endsWith('2') ? src.slice(0, -1) : src
 							let href	= location.href
-							MsgJ		= (MsgJ || '').replace(/\r\n/g, '\n')
+							content		= (content || '').replace(/\r\n/g, '\n')
 										.replace(/\n/g, '<br/>')
 										.replace('%SCID%', rowidstr(bus.chat))
 										.replace('%URL%', ' <a href="' + href + '" target="_blank">' + href + '</a> ')
@@ -140,7 +140,7 @@
 							let mail	= bus.mail
 							let keys	= ['bcc', 'body', 'subject', 'tpl']
 										.forEach((key, kid) => {
-											mail[key]	= [bcc, MsgJ, Name, MsgJ][kid] || ''
+											mail[key]	= [bcc, content, subject, content][kid] || ''
 										})
 							mail.users	= []
 							mail.ccarr	= []
@@ -162,7 +162,7 @@
 					}
 	
 	let mailuserget	= () => {
-						net('//chatuser-list@chat', {src: bus.chat.src})
+						net('//chatuser-list', {src: bus.chat.src})
 						.then(rows => {
 							rows.forEach(row => row.listed = bus.list
 								.concat(bus.chat)
@@ -223,7 +223,7 @@
 										body		: '[[mail-log]] 更新のお知らせメール：' 
 													+ name + '様('+ to + ') に送信済み。',
 									}
-							net('i/chat-reply@chat', tar)
+							net('i/chat-reply', tar)
 							.then(rid => {
 								tar.rid			= rid
 								tar.CreateBy	= userid
