@@ -219,7 +219,7 @@ let filegear = {
 						setTimeout(() => window.open(bus.urls[uid], "_blank"), 0)
 					}
 	
-	let isHC = () => net('//user-role', {}).then(r => r.rows?.length ? r[0].is_admin === true : false);
+	let isHC = () => net('//user-role', {}).then(r => r.length ? r[0].is_admin === true : false);
 
 	let srcshow		= src => {
 		
