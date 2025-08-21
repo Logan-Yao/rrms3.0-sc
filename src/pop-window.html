@@ -221,27 +221,28 @@
 								}
 							}
 						)
-//						.then(res => {
-//							ci(res)
-//							let tar	= {
-//										cid			: bus.chat.cid,
-//										src			: bus.chat.src,
-//										body		: '[[mail-log]] 更新のお知らせメール：' 
-//													+ name + '様('+ to + ') に送信済み。',
-//										created_by	: userid,
-//										created_at	: dt().datetime,
-//									}
-//							net('chat-reply', tar)
-//							.then(rid => {
-//								tar.rid			= rid
-//								tar.CreateBy	= userid
-//								tar.CreateOn	= dt().datetime
-//								bus.list.unshift(tar)
-//								
-//								alert('送信済み！')
-//								bus.popup	= 0
-//							})
-//						})
+						.then(res => {
+							ci(res)
+							let tar	= {
+										cid			: bus.chat.cid,
+										src			: bus.chat.src,
+										body		: '[[mail-log]] 更新のお知らせメール：' 
+													+ name + '様('+ to + ') に送信済み。',
+										created_by	: userid,
+										created_at	: dt().datetime,
+									}
+							net('//chat-reply', tar)
+							.then(rid => {
+								tar.rid			= rid
+								tar.CreateBy	= userid
+								tar.CreateOn	= dt().datetime
+								bus.list.unshift(tar)
+								
+								alert('送信済み！')
+								bus.popup	= 0
+							})
+							.catch(err => )
+						})
 						.catch(err => {
 							ci(err)
 							alert('送信失敗しました、Itに連絡してください')
