@@ -293,7 +293,7 @@
 				<div v-if="bus.tagedit">
 					<div class="grid3" style="padding: 10px 0; ">
 						<div class="w-100">担当者：</div>
-						<select v-model="bus.Requester" style="margin: 0;
+						<select v-model="bus.requester" style="margin: 0;
 							    height: 40px;
 							    width: 160px;
 							    font-size: 15;
@@ -586,7 +586,7 @@
 					isFavorited	: false,
 					favoritedid	: '',
 					requesterlist: [],
-					Requester	: ''
+					requester	: ''
 				})
 
 	let tpladd		= () => {
