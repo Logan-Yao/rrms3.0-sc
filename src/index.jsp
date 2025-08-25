@@ -312,7 +312,7 @@
 		<a :href="linkget(row)" target="_blank">
 			<div class="row-head">
 				<div class="question">
-					<span style="color: #999">{{rowidstr(row) + ' '}}</span>
+					<span style="color: #999">{{rowidstr(row) + ' ' +row.onwer}}</span>
 				</div>
 				<div class="deadline">
 					<span v-if="row.state < 100" style="color: #999; ">
