@@ -292,6 +292,17 @@
 				</div>
 				<div v-if="bus.tagedit">
 					<div class="grid3" style="padding: 10px 0; ">
+						<div class="w-100">担当者：</div>
+						<select v-model="bus.Requester" style="margin: 0;
+							    height: 40px;
+							    width: 160px;
+							    font-size: 15;
+							    padding: 5 10;"
+								@change="chatupdate()">
+								<option v-for="item in bus.requesterlist" :value="item.email">{{item.name}}
+						</select>
+					</div>
+					<div class="grid3" style="padding: 10px 0; ">
 						<div class="w-100">SRリンク：</div>
 						<div style="position: relative;">
 							<input v-model="bus.chat.links" @change="chatupdate()" style="height: 40px; margin-bottom: 0">
@@ -574,6 +585,8 @@
 					isHCFlag	: false,
 					isFavorited	: false,
 					favoritedid	: '',
+					requesterlist: [],
+					Requester	: ''
 				})
 
 	let tpladd		= () => {
@@ -969,7 +982,10 @@
 	PetiteVue.createApp().mount("#main");
 	urlchk()
 	.then(() => draftload())
-	isHC().then(flag => bus.isHCFlag = flag);
+	isHC().then(flag => {
+		bus.isHCFlag = flag;
+		return net('//chatlist.hcuser',{}).then(e=>bus.requesterlist=e)
+	});
 </script>
 
 </body>
