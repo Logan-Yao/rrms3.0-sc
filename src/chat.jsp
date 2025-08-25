@@ -293,7 +293,7 @@
 				<div v-if="bus.tagedit">
 					<div class="grid3" style="padding: 10px 0; ">
 						<div class="w-100">担当者：</div>
-						<select v-model="bus.requester" style="margin: 0;
+						<select v-model="bus.chat.requester" style="margin: 0;
 							    height: 40px;
 							    width: 160px;
 							    font-size: 15;
@@ -553,6 +553,7 @@
 									basetag		: BASEtags.newone, 
 									filehide	: '',
 									links       : '',
+									requester	: ''
 									},
 					basetags	: 'failed,defect,improve,newone'.split(',').map(key => BASEtags[key]),
 					list		: [],
@@ -586,7 +587,6 @@
 					isFavorited	: false,
 					favoritedid	: '',
 					requesterlist: [],
-					requester	: ''
 				})
 
 	let tpladd		= () => {
