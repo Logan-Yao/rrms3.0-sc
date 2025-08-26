@@ -180,7 +180,7 @@
 		<button @click="open('chat.jsp?cid=new&src=' + bus.src, '_blank')" class="outline" style="margin:0 10px ; width: 100px; display: inline-block">新規＋</button>
 		<div class="src-filter" v-if="bus.isHCFlag">
 			<select @change="listload(bus.src)" v-model="bus.src" class="compact">
-				<option v-for="src in bus.srcarr" :value="src">{{srcshow(bus.src) || '全体'}}</option>
+				<option v-for="src in bus.srcarr" :value="src">{{srcshow(src) || '全体'}}</option>
 			</select>
 		</div>
 		<div class="src-filter" style="right:0;" v-if="bus.isHCFlag">
