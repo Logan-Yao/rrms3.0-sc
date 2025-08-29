@@ -935,27 +935,28 @@
 		})
 	}
 					
-	let newcomment		= (item) => {
-						let appid  = "";
-						let appkey = "";
-						let title = "RRMSSC-"+ rowidstr(bus.chat) + "-" + bus.chat.title;
-						let code = "";
-						let obj = {
-							appid : appid,
-							appkey: appkey,
-							code : code,
-							by   : item.by,
-							id   : item.sr.replace("SR",""),
-							title: title,
-							body : item.body
-						}
-						$.post("https://sky.honeycomb-tr.com/30/api_newsr.jsp?a=Create&b=comment",obj,function(data){
-							if(data.startsWith("SR")){
-								if(bus.chat.links=='') bus.chat.links = "SR"+data.trim();
-								chatupdate().then(()=>window.open("https://sky.honeycomb-tr.com/m/?id="+data.trim().replace("SR","")))
-							}
-						})
-					}	
+	let newcomment = async (item) => {
+		net('//api_newsr_rrms',{}).then(r=>{
+			if (!r || !r[0]?.hash) {
+				console.error("未获取到 hash");
+				return;
+			}
+			let obj = {
+				appid : userid,
+				appkey: r?.[0]?.hash,
+				by    : item.by,
+				id    : item.sr?.startsWith("SR") ? item.sr.slice(2) : item.sr,
+				title : "RRMSSC-"+ rowidstr(bus.chat) + "-" + bus.chat.title,
+				body  : item.body
+			}
+			return $.post("https://sky.honeycomb-tr.com/30/api_newsr_rrms3.jsp?a=Create&b=comment", obj, function(data){
+				if(data.startsWith("SR")) {
+					if(!bus.chat.links) bus.chat.links = "SR" + data.trim();
+					chatupdate().then(()=>window.open("https://sky.honeycomb-tr.com/m/?id="+data.trim().replace("SR","")))
+				}
+			});
+		})
+	}
 	
 	let autoLink		= (str) => {
 						var hc = "https://sky.honeycomb-tr.com";
