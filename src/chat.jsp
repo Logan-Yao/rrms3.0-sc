@@ -912,7 +912,7 @@
 						chatupdate()
 					}
 	
-	let newsr		= () => {
+	let newsr = () => {
 		net('//api_newsr_rrms',{}).then(r=>{
 			if (!r || !r[0]?.hash) {
 				console.error("未获取到 hash");
@@ -920,13 +920,13 @@
 			}
 			let obj = {
 				appid : userid,
-				appkey: r?.[0]?.hash,
-				by   : bus.by,
-				id   : 'SC' + bus.chat.id,
-				title: "RRMSSC-"+ rowidstr(bus.chat) + "-" + bus.chat.title,
-				body : bus.chat.body
+				appkey: r?.[0]?.hash,      // 这里 r?.[0]?.hash 写法正确
+				by    : bus.by,
+				id    : 'SC' + bus.chat.id,
+				title : "RRMSSC-"+ rowidstr(bus.chat) + "-" + bus.chat.title,
+				body  : bus.chat.body
 			}
-			$.post("https://sky.honeycomb-tr.com/30/api_newsr_rrms3.jsp?a=Create",obj,function(data){
+			$.post("https://sky.honeycomb-tr.com/30/api_newsr_rrms3.jsp?a=Create", obj, function(data){
 				if(data.startsWith("SR")){
 					if(bus.chat.links=='') bus.chat.links = data.trim();
 					chatupdate().then(()=>window.open("https://sky.honeycomb-tr.com/m/?id="+data.trim().replace("SR","")))
@@ -957,7 +957,7 @@
 				}
 			});
 		})
-	};	
+	};
 	
 	let autoLink		= (str) => {
 						var hc = "https://sky.honeycomb-tr.com";
