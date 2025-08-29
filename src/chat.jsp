@@ -926,7 +926,7 @@
 				title : "RRMSSC-"+ rowidstr(bus.chat) + "-" + bus.chat.title,
 				body  : bus.chat.body
 			}
-			$.post("https://sky.honeycomb-tr.com/30/api_newsr_rrms3.jsp?a=Create", obj, function(data){
+			return $.post("https://sky.honeycomb-tr.com/30/api_newsr_rrms3.jsp?a=Create", obj, function(data){
 				if(data.startsWith("SR")){
 					if(bus.chat.links=='') bus.chat.links = data.trim();
 					chatupdate().then(()=>window.open("https://sky.honeycomb-tr.com/m/?id="+data.trim().replace("SR","")))
