@@ -579,6 +579,8 @@
 					bylist		: [
 									{id:'nishi@honeycomb-tr.com',	name:'RRMS-西隆志'},
 									{id:'chenxu@honeycomb-tr.com',	name:'RRMS-陳許'},
+									{id:'sato.r@honeycomb-tr.com',	name:'RRMS-佐藤梨香'},
+									{id:'ooka@honeycomb-tr.com',	name:'RRMS-大岡祥子'},
 									{id:'zhengyh@honeycomb-tr.com',	name:'IT-鄭葉鴻'},
 									{id:'nitl@honeycomb-tr.com',	name:'IT-倪通林'},
 								  ],
