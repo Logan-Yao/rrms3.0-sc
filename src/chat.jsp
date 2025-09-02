@@ -669,14 +669,20 @@
 	let chatupdate	= () => { // 更新 basetag, tags, links, ...
 		return net('//chat-update-admin3', bus.chat)
 					.then(count => {
-						if(count?.[0]?.update_chatlist_hc === 0) return alert('更新失敗しました。')
+						if (count?.[0]?.update_chatlist_hc === 0) {
+							alert('更新失敗しました。');
+							return;
+						}
 					})
 	}
 
 	let chatupdate3	= () => { // 更新 state, deadline, complete
 		net('//chat-update-common', bus.chat)
 					.then(count => {
-						if(count?[0]?.update_chatlist === 0) return alert('更新失敗しました。')
+						if (count?.[0]?.update_chatlist === 0) {
+							alert('更新失敗しました。');
+							return;
+						}
 					})
 	}
 	
