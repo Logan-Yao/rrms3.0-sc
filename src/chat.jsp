@@ -669,7 +669,7 @@
 	let chatupdate	= () => { // 更新 basetag, tags, links, ...
 		return net('//chat-update-admin3', bus.chat)
 					.then(count => {
-						if(count.update_chatlist[0] === 0) return alert('更新失敗しました。')
+						if(count.update_chatlist_hc[0] === 0) return alert('更新失敗しました。')
 					})
 	}
 
@@ -931,7 +931,7 @@
 			return $.post("https://sky.honeycomb-tr.com/30/api_newsr_rrms3.jsp?a=Create", obj, function(data){
 				if(data.startsWith("SR")){
 					if(bus.chat.links=='') bus.chat.links = data.trim();
-					window.open("https://sky.honeycomb-tr.com/m/?id="+data.trim().replace("SR",""))
+					chatupdate().then(()=>window.open("https://sky.honeycomb-tr.com/m/?id="+data.trim().replace("SR","")))
 				}
 			})
 		})
