@@ -676,7 +676,7 @@
 	let chatupdate3	= () => { // 更新 state, deadline, complete
 		net('//chat-update-common', bus.chat)
 					.then(count => {
-						if(count.update_chatlist[0] === 0) return alert('更新失敗しました。')
+						if(count?[0]?.update_chatlist === 0) return alert('更新失敗しました。')
 					})
 	}
 	
