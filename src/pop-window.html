@@ -131,7 +131,13 @@
 							let {bcc, subject, content}	= rows[0]
 							let {src, cid}	= bus.chat
 							src			= (src || '').endsWith('2') ? src.slice(0, -1) : src
-							let href	= location.href
+							let href	= location.href;
+							let u 		= new URL(href);
+							let srcValue = u.searchParams.get("src");
+							let hostParts = u.host.split('.');
+							hostParts[0] = srcValue;
+							u.host = hostParts.join('.');
+							href = u.toString();
 							content		= (content || '').replace(/\r\n/g, '\n')
 										.replace(/\n/g, '<br/>')
 										.replace('%SCID%', rowidstr(bus.chat))
