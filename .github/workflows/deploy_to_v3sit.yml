@@ -20,9 +20,49 @@ jobs:
           fetch-depth: 20
           set-safe-directory: false
 
-      - name: build and deploy
+      - name: build
+        shell: bash
         run: |
-          rm   -f ./war/chat.war
-          cd ./src    &&    jar -cf ../war/chat.war *    &&    sleep 2
+          # prepare dist/ directory
+          mkdir -p ./dist/  &&  rm   -rf ./dist/*
+
+          # generate git-log
+          {
+            printf '\xEF\xBB\xBF'
+            echo "Build Date: $(date '+%Y-%m-%dT%H:%M:%S%z')"
+            echo
+            echo "Repo: ${GITHUB_REPOSITORY}"
+            echo "Branch: ${GITHUB_REF_NAME}"
+            echo "Commit: ${GITHUB_SHA::7}"
+            echo "Run Number: ${GITHUB_RUN_NUMBER}"
+            echo "Run ID: ${GITHUB_RUN_ID}"
+            echo
+            git log -n 30 --pretty=format:"%h %ad %an %s"  --date=iso  
+          } > ./src/git-log.txt
+
+          # generate artifact.zip file
+          jar -cf ./dist/artifact.zip -C ./src /
+
+      - name: sign
+        shell: bash
+        run: |
+          # Signing war file
+          jarsigner -keystore ~/honeycomb.jks -storepass changeit ./dist/artifact.zip  honeycomb
+
+      - name: upload
+        shell: bash
+        run: |
+          export AWS_PROFILE=hc-it-artifacts-admin
+          S3_CP_OPTIONS="--no-progress  --storage-class INTELLIGENT_TIERING"
+          aws s3 cp ./dist/artifact.zip s3://hc-it-artifacts/${GITHUB_REPOSITORY}/${GITHUB_REF_NAME}/latest.zip                                 ${S3_CP_OPTIONS}
+          aws s3 cp ./dist/artifact.zip s3://hc-it-artifacts/${GITHUB_REPOSITORY}/${GITHUB_REF_NAME}/${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}.zip  ${S3_CP_OPTIONS}
+
+      - name: deploy
+        shell: bash
+        run: |
           source ~/v3sit.env
-          curl -u $TOMCAT_USERNAME:$TOMCAT_PASSWORD -T $GITHUB_WORKSPACE/war/chat.war "$TOMCAT_SERVER/manager/text/deploy?path=/chat&update=true" --silent --fail --max-time 120
+          CURL_OPTIONS="--no-buffer --silent --fail --max-time 120"
+          curl -u $TOMCAT_USERNAME:$TOMCAT_PASSWORD "$TOMCAT_SERVER/manager/hc/deploy.jsp?s3=${GITHUB_REPOSITORY}/${GITHUB_REF_NAME}/latest.zip&path=/chat" ${CURL_OPTIONS}
+          sleep 10 
+          curl "$TOMCAT_SERVER/chat/git-log.txt" ${CURL_OPTIONS}
+
